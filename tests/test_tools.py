@@ -66,7 +66,16 @@ async def test_annotations(mcp):
     for name, tool in tools.items():
         is_read = any(
             name.endswith(s)
-            for s in ("_list", "_get", "_search", "_list_types", "_list_actions", "_status", "_navigate")
+            for s in (
+                "_list",
+                "_get",
+                "_search",
+                "_list_types",
+                "_list_actions",
+                "_status",
+                "_navigate",
+                "_test_connection",
+            )
         )
         assert tool.annotations.readOnlyHint is is_read, name
         assert tool.annotations.destructiveHint is False, name  # no delete tools
@@ -82,7 +91,7 @@ async def test_navigate_covers_every_tool(mcp):
     from halopsa_mcp.tools.meta import DOMAINS
 
     listed = {n for _, names in DOMAINS.values() for n in names}
-    assert listed | {"halopsa_navigate", "halopsa_status"} == set(BASELINE)
+    assert listed | {"halopsa_navigate", "halopsa_status", "halopsa_test_connection"} == set(BASELINE)
     assert "halopsa_teams_list" in DOMAINS["agents"][1]
 
 
@@ -92,4 +101,4 @@ async def test_tools_list_snapshot(mcp):
     summary = {n: sorted(t.inputSchema.get("properties", {})) for n, t in tools.items()}
     assert summary["halopsa_tickets_update"][:3] == ["category_1", "category_2", "category_3"]
     assert "custom_fields" in summary["halopsa_tickets_update"]
-    assert len(tools) == 30
+    assert len(tools) == 31

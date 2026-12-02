@@ -102,7 +102,7 @@ attachments, clients and contacts).
 
 | Area | Tools |
 |---|---|
-| Discovery | `halopsa_navigate`, `halopsa_status` |
+| Discovery | `halopsa_navigate`, `halopsa_status`, `halopsa_test_connection` |
 | Tickets | `halopsa_tickets_list`, `halopsa_tickets_get`, `halopsa_tickets_create`, `halopsa_tickets_update`, `halopsa_tickets_add_action`, `halopsa_tickets_add_attachment`, `halopsa_tickets_list_actions` |
 | Clients | `halopsa_clients_list`, `halopsa_clients_get`, `halopsa_clients_create`, `halopsa_clients_search` |
 | Assets | `halopsa_assets_list`, `halopsa_assets_get`, `halopsa_assets_search`, `halopsa_assets_list_types` |
@@ -131,7 +131,10 @@ Behaviour notes:
   never as a text preview.
 - All tools are always listed. `halopsa_navigate` only describes the tools of one area (teams are
   under `agents`); `halopsa_status` shows which headers were sent, the instance URL and whether a
-  token could be obtained, without revealing secrets.
+  token could be obtained, without revealing secrets. `halopsa_test_connection` is the connection
+  health check: it gets a fresh token and makes one read call, and returns an error envelope
+  (`unauthorized`, `not_configured`, ...) on any failure, so a disabled or deleted HaloPSA application
+  shows as not connected.
 - Tickets: a HaloPSA ticket has about 1,000 fields plus the full definition of every custom field
   (about 70,000 characters for a new ticket). `halopsa_tickets_get/create/update` return the fields
   agents use (summary, details, status, type, priority, client, site, contact, agent, team,

@@ -1,6 +1,6 @@
 # Copyright 2026 MSPbots.ai
 # SPDX-License-Identifier: Apache-2.0
-"""Discovery and diagnostics: halopsa_navigate and halopsa_status.
+"""Discovery and diagnostics: halopsa_navigate, halopsa_status and halopsa_test_connection.
 
 All tools are always listed and callable; navigate only describes the tools of one area and keeps no state.
 """
@@ -138,3 +138,33 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             return _json.dump(out)
         out.update(connected=True, message="HaloPSA accepted the credentials and the API answered.")
         return _json.dump(out)
+
+    @mcp.tool(
+        name="halopsa_test_connection",
+        description=(
+            "Check that the HaloPSA credentials work: gets a fresh token and makes one read call. Returns "
+            "connected=true, or an error (unauthorized when HaloPSA rejects the client ID / secret, e.g. a "
+            "disabled or deleted application)."
+        ),
+        annotations=READ,
+        structured_output=False,
+    )
+    async def halopsa_test_connection() -> str:
+        # Used as the platform's connection health probe: every failure must be an error envelope,
+        # not a normal result, or a broken connection shows as healthy (PRD-22582).
+        creds = current()
+        if creds is None:
+            return _json.error("not_configured", "No HaloPSA credentials were sent.")
+        try:
+            endpoints = resolve_endpoints(creds)
+        except CredentialError as exc:
+            return _json.error("not_configured", str(exc))
+        try:
+            async with api.HaloClient(creds, settings) as client:
+                await client.token()
+                await client.get("/TicketType", {"count": 1})
+        except api.ApiError as exc:
+            return _json.error(exc.code, exc.message, exc.retryable)
+        except Exception:  # noqa: BLE001 - tools must never raise
+            return _json.error("upstream_error", "Unexpected error.", True)
+        return _json.dump({"connected": True, "instance_url": endpoints.root})

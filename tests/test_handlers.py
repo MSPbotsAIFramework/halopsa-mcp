@@ -625,6 +625,42 @@ async def test_status_reports_connectivity(respx_mock, call):
     assert "YOUR_CLIENT_SECRET" not in json.dumps(out)
 
 
+# ---- halopsa_test_connection (PRD-22582): the health probe must see failures as errors ----
+
+
+async def test_test_connection_ok(respx_mock, call, token_route):
+    respx_mock.get(f"{API}/TicketType").mock(return_value=httpx.Response(200, json=[]))
+    out = await call("halopsa_test_connection")
+    assert out == {"connected": True, "instance_url": "https://example.halopsa.com"}
+    assert token_route.call_count == 1
+
+
+@pytest.mark.parametrize("status", [400, 401, 403])
+async def test_test_connection_rejected_app_is_error_envelope(call, token_route, status):
+    # A disabled or deleted Halo application: the token endpoint refuses the client.
+    token_route.mock(return_value=httpx.Response(status, json={"error": "invalid_client"}))
+    out = await call("halopsa_test_connection")
+    assert set(out) == {"error"} and out["error"]["code"] == "unauthorized"
+    assert "YOUR_CLIENT_SECRET" not in json.dumps(out)
+
+
+async def test_test_connection_api_rejects_token(respx_mock, call):
+    respx_mock.get(f"{API}/TicketType").mock(return_value=httpx.Response(401, json={"error": "revoked"}))
+    out = await call("halopsa_test_connection")
+    assert set(out) == {"error"} and out["error"]["code"] == "unauthorized"
+
+
+async def test_test_connection_without_credentials(call):
+    from halopsa_mcp import credentials
+
+    token = credentials._current.set(None)
+    try:
+        out = await call("halopsa_test_connection")
+    finally:
+        credentials._current.reset(token)
+    assert set(out) == {"error"} and out["error"]["code"] == "not_configured"
+
+
 async def test_large_results_are_truncated(respx_mock, call):
     rows = [{"id": i, "name": "x" * 500} for i in range(100)]
     respx_mock.get(f"{API}/Asset").mock(return_value=httpx.Response(200, json={"assets": rows}))

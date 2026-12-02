@@ -925,5 +925,14 @@
    "title": "halopsa_phone_searchArguments",
    "type": "object"
   }
+ },
+ {
+  "name": "halopsa_test_connection",
+  "description": "Check that the HaloPSA credentials work: gets a fresh token and makes one read call. Returns connected=true, or an error (unauthorized when HaloPSA rejects the client ID / secret, e.g. a disabled or deleted application).",
+  "inputSchema": {
+   "properties": {},
+   "title": "halopsa_test_connectionArguments",
+   "type": "object"
+  }
  }
 ]
