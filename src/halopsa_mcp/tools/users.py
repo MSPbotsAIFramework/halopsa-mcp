@@ -14,11 +14,13 @@ from ._common import (
     CREATE,
     READ,
     UPDATE,
+    DateFrom,
     Limit50,
     Offset,
     ToolInputError,
     cap,
     fetch_page,
+    modified_since,
     phone_fields,
     run,
     seg,
@@ -132,6 +134,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             Field(description="Ask HaloPSA for full contact records, so every phone field (home, fax) is present."),
         ] = None,
         offset: Offset = None,
+        date_from: DateFrom = None,
     ) -> str:
         size = cap(limit, 50)
 
@@ -145,6 +148,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                 "client_id": client_id,
                 "includeinactive": True if include_inactive else None,
                 "includedetails": True if include_details else None,
+                **modified_since(date_from),
             }
             page = await fetch_page(client, "/Users", "users", params, size, offset)
             # PRD-22078: the detail field set (CONTACT_DETAIL_FIELDS), not the narrower CONTACT_FIELDS,
