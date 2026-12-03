@@ -5,7 +5,6 @@
 import logging
 import re
 from collections.abc import Awaitable, Callable
-from datetime import datetime
 from typing import Annotated, Any
 
 from mcp.types import ToolAnnotations
@@ -157,43 +156,16 @@ def country_of(record: dict[str, Any]) -> str | None:
     return None
 
 
-# PRD-22108: incremental contact sync. HaloPSA's last-modified field (name unverified on a live tenant,
-# so both spellings are read) and the ``datesearch`` filter on it.
-LAST_MODIFIED_KEYS = ("lastmodified", "last_modified")
-LAST_MODIFIED_SEARCH = "lastmodified"
-DATE_FROM_DESC = (
-    "Only records modified at or after this ISO-8601 date-time, e.g. 2026-04-06T00:00:00Z. Omit for all records."
-)
-DateFrom = Annotated[str | None, Field(description=DATE_FROM_DESC)]
-
-
-def last_modified_of(record: dict[str, Any]) -> str | None:
-    """The record's last-modified timestamp as Halo sends it, or None."""
-    for key in LAST_MODIFIED_KEYS:
-        value = record.get(key)
-        if isinstance(value, str) and value.strip():
-            return value.strip()
-    return None
-
-
-def modified_since(date_from: str | None) -> dict[str, str]:
-    """HaloPSA query params that keep only records modified since ``date_from``; ``{}`` when it is omitted."""
-    if date_from is None or not date_from.strip():
-        return {}
-    value = date_from.strip()
-    try:
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError as exc:
-        raise ToolInputError("date_from must be an ISO-8601 date-time, e.g. 2026-04-06T00:00:00Z.") from exc
-    return {"datesearch": LAST_MODIFIED_SEARCH, "startdate": value}
+def last_updated_of(record: dict[str, Any]) -> str | None:
+    """PRD-22108: the contact's ``lastupdate`` exactly as HaloPSA sends it (no time zone, UTC), or None.
+    HaloPSA ignores date filters on the list calls, so callers filter on this value themselves."""
+    value = record.get("lastupdate")
+    return value.strip() if isinstance(value, str) and value.strip() else None
 
 
 def with_phones(raw: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
-    """``item`` plus the raw record's ``phone_fields`` (and ``country`` / ``last_modified`` when it has them)."""
+    """``item`` plus the raw record's ``phone_fields`` (and ``country`` when it has one)."""
     out = dict(item)
-    modified = last_modified_of(raw)
-    if modified:
-        out["last_modified"] = modified
     fields = phone_fields(raw)
     if fields:
         out["phone_fields"] = fields
