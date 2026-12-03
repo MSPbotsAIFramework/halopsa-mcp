@@ -9,7 +9,7 @@ from pydantic import Field
 
 from .. import api
 from ..config import Settings
-from ._common import READ, DateFrom, Limit50, Offset, cap, fetch_page, modified_since, run, with_phones
+from ._common import READ, Limit50, Offset, cap, fetch_page, run, with_phones
 
 
 def register(mcp: FastMCP, settings: Settings) -> None:
@@ -23,12 +23,11 @@ def register(mcp: FastMCP, settings: Settings) -> None:
         client_id: Annotated[int | None, Field(description="Scope to one client's sites")] = None,
         limit: Limit50 = None,
         offset: Offset = None,
-        date_from: DateFrom = None,
     ) -> str:
         size = cap(limit, 50)
 
         async def handler(client: api.HaloClient):
-            page = await fetch_page(client, "/Site", "sites", {"client_id": client_id, **modified_since(date_from)}, size, offset)
+            page = await fetch_page(client, "/Site", "sites", {"client_id": client_id}, size, offset)
             # PRD-22078: the raw row passes through as before; phone_fields, client_id/client_name and the
             # country are added only when present so a site's own phone reaches contact sync.
             page["items"] = [with_phones(row, row) for row in page["items"]]

@@ -14,13 +14,12 @@ from ._common import (
     CREATE,
     READ,
     UPDATE,
-    DateFrom,
     Limit50,
     Offset,
     ToolInputError,
     cap,
     fetch_page,
-    modified_since,
+    last_updated_of,
     phone_fields,
     run,
     seg,
@@ -109,6 +108,12 @@ async def _find_by_email(client: api.HaloClient, email: str) -> dict[str, Any] |
     return None
 
 
+def _with_last_updated(raw: dict, item: dict) -> dict:
+    """PRD-22108: echo the contact's ``lastupdate`` as ``last_updated`` (contact sync filters on it)."""
+    updated = last_updated_of(raw)
+    return {**item, "last_updated": updated} if updated else item
+
+
 def register(mcp: FastMCP, settings: Settings) -> None:
     @mcp.tool(
         name="halopsa_users_search",
@@ -134,7 +139,6 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             Field(description="Ask HaloPSA for full contact records, so every phone field (home, fax) is present."),
         ] = None,
         offset: Offset = None,
-        date_from: DateFrom = None,
     ) -> str:
         size = cap(limit, 50)
 
@@ -148,13 +152,14 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                 "client_id": client_id,
                 "includeinactive": True if include_inactive else None,
                 "includedetails": True if include_details else None,
-                **modified_since(date_from),
             }
             page = await fetch_page(client, "/Users", "users", params, size, offset)
             # PRD-22078: the detail field set (CONTACT_DETAIL_FIELDS), not the narrower CONTACT_FIELDS,
             # plus phone_fields read from the raw row: slim() keeps only the detail set, which has no
             # home or fax number, and contact sync needs every number a contact has.
-            page["items"] = [with_phones(row, slim(row, CONTACT_DETAIL_FIELDS)) for row in page["items"]]
+            page["items"] = [
+                _with_last_updated(row, with_phones(row, slim(row, CONTACT_DETAIL_FIELDS))) for row in page["items"]
+            ]
             return page
 
         return await run(settings, handler)

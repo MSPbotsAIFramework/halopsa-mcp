@@ -11,7 +11,6 @@ from .. import api
 from ..config import Settings
 from ._common import (
     CREATE,
-    DateFrom,
     INCLUDE_INACTIVE_DESC,
     READ,
     Limit25,
@@ -20,7 +19,6 @@ from ._common import (
     ToolInputError,
     cap,
     fetch_page,
-    modified_since,
     run,
     seg,
     slim,
@@ -48,9 +46,8 @@ def register(mcp: FastMCP, settings: Settings) -> None:
         offset: int | None,
         search: str | None,
         inactive: bool | None,
-        date_from: str | None = None,
     ) -> dict:
-        params = {"search": search, "includeinactive": True if inactive else None, **modified_since(date_from)}
+        params = {"search": search, "includeinactive": True if inactive else None}
         page = await fetch_page(client, "/Client", "clients", params, size, offset)
         # PRD-22078: phone_fields (every number on the record) and the country, for contact sync.
         page["items"] = [with_phones(row, row) for row in page["items"]]
@@ -62,10 +59,9 @@ def register(mcp: FastMCP, settings: Settings) -> None:
         inactive: Annotated[bool | None, Field(description=INCLUDE_INACTIVE_DESC)] = None,
         limit: Limit50 = None,
         offset: Offset = None,
-        date_from: DateFrom = None,
     ) -> str:
         size = cap(limit, 50)
-        return await run(settings, lambda client: _list(client, size, offset, search, inactive, date_from))
+        return await run(settings, lambda client: _list(client, size, offset, search, inactive))
 
     @mcp.tool(
         name="halopsa_clients_get", description="Get company details by ID", annotations=READ, structured_output=False
