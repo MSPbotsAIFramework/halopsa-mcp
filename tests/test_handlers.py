@@ -821,3 +821,83 @@ async def test_add_attachment_failure_after_note_names_action(respx_mock, call, 
     attach.mock(return_value=httpx.Response(400, json={"message": "Bad file"}))
     out = await call("halopsa_tickets_add_attachment", ticket_id=5, filename="r.csv", content=b64("x"), note="n")
     assert out["error"]["code"] == "invalid_argument" and "31" in out["error"]["message"]
+
+
+def _assoc_routes(respx_mock, ticket_client=3, site_client=12, user_client=12, user_site=30):
+    respx_mock.get(f"{API}/Client/12").mock(return_value=httpx.Response(200, json={"id": 12}))
+    respx_mock.get(f"{API}/Site/30").mock(return_value=httpx.Response(200, json={"id": 30, "client_id": site_client}))
+    respx_mock.get(f"{API}/Users/41").mock(
+        return_value=httpx.Response(200, json={"id": 41, "client_id": user_client, "site_id": user_site})
+    )
+    return respx_mock.get(f"{API}/Tickets/900").mock(
+        return_value=httpx.Response(200, json={"id": 900, "client_id": ticket_client, "site_id": 1, "user_id": 2})
+    )
+
+
+async def test_tickets_update_sets_client_site_and_user(respx_mock, call):
+    ticket = _assoc_routes(respx_mock)
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 900}))
+    ticket.side_effect = [
+        httpx.Response(200, json={"id": 900, "client_id": 3}),
+        httpx.Response(
+            200, json={"id": 900, "client_id": 12, "site_id": 30, "user_id": 41, "user_name": "General User"}
+        ),
+    ]
+    out = await call("halopsa_tickets_update", ticket_id=900, client_id=12, site_id=30, user_id=41)
+    assert sent(post) == [{"id": 900, "client_id": 12, "site_id": 30, "user_id": 41}]
+    assert (out["client_id"], out["site_id"], out["user_id"]) == (12, 30, 41)
+
+
+async def test_tickets_update_site_of_another_client_is_refused(respx_mock, call):
+    _assoc_routes(respx_mock, site_client=7)
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 900}))
+    out = await call("halopsa_tickets_update", ticket_id=900, client_id=12, site_id=30)
+    assert out["error"]["code"] == "invalid_argument"
+    assert "Site 30" in out["error"]["message"] and "client 12" in out["error"]["message"]
+    assert not post.called
+
+
+async def test_tickets_update_user_of_another_client_is_refused(respx_mock, call):
+    _assoc_routes(respx_mock, user_client=7)
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 900}))
+    out = await call("halopsa_tickets_update", ticket_id=900, client_id=12, site_id=30, user_id=41)
+    assert out["error"]["code"] == "invalid_argument" and "Contact 41" in out["error"]["message"]
+    assert not post.called
+
+
+async def test_tickets_update_user_of_another_site_is_refused(respx_mock, call):
+    _assoc_routes(respx_mock, user_site=31)
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 900}))
+    out = await call("halopsa_tickets_update", ticket_id=900, client_id=12, site_id=30, user_id=41)
+    assert out["error"]["code"] == "invalid_argument" and "site 31" in out["error"]["message"]
+    assert not post.called
+
+
+async def test_tickets_update_client_change_needs_site(respx_mock, call):
+    _assoc_routes(respx_mock)
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 900}))
+    out = await call("halopsa_tickets_update", ticket_id=900, client_id=12)
+    assert out["error"]["code"] == "invalid_argument" and "site_id" in out["error"]["message"]
+    assert not post.called
+
+
+async def test_tickets_update_same_client_needs_no_site(respx_mock, call):
+    _assoc_routes(respx_mock, ticket_client=12)
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 900}))
+    out = await call("halopsa_tickets_update", ticket_id=900, client_id=12)
+    assert sent(post) == [{"id": 900, "client_id": 12}]
+    assert "error" not in out
+
+
+async def test_tickets_update_association_that_does_not_stick_fails(respx_mock, call):
+    _assoc_routes(respx_mock)
+    respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 900}))
+    out = await call("halopsa_tickets_update", ticket_id=900, client_id=12, site_id=30)
+    assert out["error"]["code"] == "upstream_error" and "client_id 3" in out["error"]["message"]
+
+
+async def test_tickets_update_without_association_makes_no_extra_calls(respx_mock, call):
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 5, "summary": "S"}))
+    out = await call("halopsa_tickets_update", ticket_id=5, summary="S")
+    assert sent(post) == [{"id": 5, "summary": "S"}]
+    assert out["id"] == 5 and len(respx_mock.calls) == 2  # token + POST only

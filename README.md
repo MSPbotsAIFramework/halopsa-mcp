@@ -158,7 +158,13 @@ Behaviour notes:
 - `halopsa_tickets_update` changes only the fields given. `team_id` assigns the team (the team name is
   looked up and sent with it); `custom_fields` writes custom fields by id or name; `tickettype_id` is
   applied through a hidden action and the ticket is re-read to confirm the change stuck, otherwise
-  the tool returns an error.
+  the tool returns an error. `client_id`, `site_id` and `user_id` (all optional, HaloPSA ids as returned by
+  `halopsa_clients_search`, `halopsa_sites_list`, `halopsa_users_search`) set the ticket's client, site and
+  end user in one call. Before writing, the site must belong to the client, the contact to the client (and to
+  `site_id` when given), and a changed `client_id` needs `site_id`; a mismatch returns `invalid_argument`, a
+  missing record `not_found`, and nothing is written. The ticket is re-read afterwards; if Halo kept other
+  values the tool returns `upstream_error`. Changing the end user may trigger HaloPSA's own notification rules
+  for the ticket (not yet verified on a test tenant).
 - `halopsa_tickets_add_action` takes time spent in minutes, as `time_taken_minutes` or `timetaken`
   (the same thing; passing both is `invalid_argument`), and sends HaloPSA decimal hours rounded to
   4 places (11 minutes -> 0.1833). Returned actions keep HaloPSA's `timetaken` in hours and add

@@ -102,3 +102,10 @@ async def test_tools_list_snapshot(mcp):
     assert summary["halopsa_tickets_update"][:3] == ["category_1", "category_2", "category_3"]
     assert "custom_fields" in summary["halopsa_tickets_update"]
     assert len(tools) == 31
+
+
+async def test_tickets_update_lists_client_site_user(mcp):
+    schema = (await _tools(mcp))["halopsa_tickets_update"].inputSchema
+    for name in ("client_id", "site_id", "user_id"):
+        assert name in schema["properties"] and name not in schema.get("required", [])
+        assert "integer" in _types(schema["properties"][name])

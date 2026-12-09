@@ -147,6 +147,11 @@ CONTACT_ID_DESC = (
     "client_id (the company) and halo_agent_id (the HaloPSA staff member handling the ticket)."
 )
 ContactId = Annotated[int | None, Field(description=CONTACT_ID_DESC)]
+UPDATE_USER_ID_DESC = (
+    "End user (contact) to set on the ticket, by HaloPSA contact id (halopsa_users_search `id`). Must belong to "
+    "the ticket's client (or client_id when given) and to site_id when a site is set. Changing the end user may "
+    "trigger HaloPSA's own notification rules for the ticket. Omit to leave unchanged."
+)
 
 
 class CustomField(BaseModel):
@@ -332,7 +337,8 @@ def register(mcp: FastMCP, settings: Settings) -> None:
         name="halopsa_tickets_update",
         description=(
             "Update ticket, including reassigning it to a different agent or team, changing its ticket type, "
-            "categories or custom fields. Only the fields provided are changed."
+            "categories or custom fields, or setting its client, site and end user (checked for consistency). "
+            "Only the fields provided are changed."
         ),
         annotations=UPDATE,
         structured_output=False,
@@ -378,16 +384,44 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                 )
             ),
         ] = None,
+        client_id: Annotated[
+            int | None,
+            Field(
+                description=(
+                    "Move the ticket to this client, by HaloPSA client id (as returned by halopsa_clients_search). "
+                    "When it differs from the ticket's current client, site_id is required. Omit to leave unchanged."
+                )
+            ),
+        ] = None,
+        site_id: Annotated[
+            int | None,
+            Field(
+                description=(
+                    "Site to set on the ticket, by HaloPSA site id (halopsa_sites_list). Must belong to the "
+                    "ticket's client (or client_id when given). Omit to leave unchanged."
+                )
+            ),
+        ] = None,
+        user_id: Annotated[int | None, Field(description=UPDATE_USER_ID_DESC)] = None,
         full_response: FullResponse = None,
     ) -> str:
         async def handler(client: api.HaloClient):
             tid = int(seg(ticket_id))
+            wanted_assoc = {
+                k: v
+                for k, v in {"client_id": client_id, "site_id": site_id, "user_id": user_id}.items()
+                if v is not None
+            }
+            await _check_association(client, tid, client_id, site_id, user_id)
             body: dict[str, Any] = {
                 "summary": summary,
                 "details": details,
                 "status_id": status_id,
                 "priority_id": priority_id,
                 "agent_id": halo_agent_id,
+                "client_id": client_id,
+                "site_id": site_id,
+                "user_id": user_id,
                 **_categories(
                     {
                         "category_1": category_1,
@@ -426,8 +460,9 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                         f"not {tickettype_id}. The type may not be allowed for this ticket or its status.",
                         False,
                     )
-            if not api.first(saved):
+            if not api.first(saved) or (wanted_assoc and tickettype_id is None):
                 saved = await client.get(f"/Tickets/{tid}", {"includedetails": True})
+            _verify_association(tid, api.first(saved), wanted_assoc)
             return _ticket(saved, full_response)
 
         return await run(settings, handler)
@@ -719,6 +754,58 @@ async def _require(client: api.HaloClient, path: str, message: str) -> None:
     """Fail with not_found before a write that would otherwise fail with a misleading message."""
     try:
         await client.get(path)
+    except api.ApiError as exc:
+        if exc.code == "not_found":
+            raise api.ApiError("not_found", message, False, 404) from exc
+        raise
+
+
+async def _check_association(
+    client: api.HaloClient, tid: int, client_id: int | None, site_id: int | None, user_id: int | None
+) -> None:
+    """PRD-22719: refuse a client / site / contact combination that does not belong together, before any write."""
+    if client_id is None and site_id is None and user_id is None:
+        return
+    ticket = api.first(await _fetch(client, f"/Tickets/{tid}", _missing_ticket(tid).message))
+    current = ticket.get("client_id")
+    effective = client_id if client_id is not None else current
+    if client_id is not None:
+        await _require(client, f"/Client/{seg(client_id)}", f"No client {client_id} in HaloPSA.")
+        if site_id is None and current is not None and int(current) != int(client_id):
+            raise ToolInputError(
+                "site_id is required when client_id changes: the ticket's current site belongs to the old client."
+            )
+    if site_id is not None:
+        site = api.first(await _fetch(client, f"/Site/{seg(site_id)}", f"No site {site_id} in HaloPSA."))
+        owner = site.get("client_id")
+        if effective is not None and owner is not None and int(owner) != int(effective):
+            raise ToolInputError(f"Site {site_id} belongs to client {owner}, not client {effective}.")
+    if user_id is not None:
+        user = api.first(await _fetch(client, f"/Users/{seg(user_id)}", f"No contact {user_id} in HaloPSA."))
+        owner = user.get("client_id")
+        if effective is not None and owner is not None and int(owner) != int(effective):
+            raise ToolInputError(f"Contact {user_id} belongs to client {owner}, not client {effective}.")
+        user_site = user.get("site_id")
+        if site_id is not None and user_site is not None and int(user_site) != int(site_id):
+            raise ToolInputError(f"Contact {user_id} belongs to site {user_site}, not site {site_id}.")
+
+
+def _verify_association(tid: int, ticket: dict[str, Any], wanted: dict[str, int]) -> None:
+    """Halo can accept a write and not apply it; fail loudly instead of reporting success."""
+    for key, value in wanted.items():
+        actual = ticket.get(key)
+        if actual is not None and int(actual) != int(value):
+            raise api.ApiError(
+                "upstream_error",
+                f"HaloPSA accepted the request but ticket {tid} still has {key} {actual}, not {value}.",
+                False,
+            )
+
+
+async def _fetch(client: api.HaloClient, path: str, message: str) -> Any:
+    """GET that maps a 404 to not_found with a readable message (like _require, but returns the payload)."""
+    try:
+        return await client.get(path)
     except api.ApiError as exc:
         if exc.code == "not_found":
             raise api.ApiError("not_found", message, False, 404) from exc
