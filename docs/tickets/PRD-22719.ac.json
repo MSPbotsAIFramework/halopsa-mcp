@@ -1,0 +1,126 @@
+[
+ {
+  "id": "TC1",
+  "ac": "AC1",
+  "dw": "DW1",
+  "text": "Given the live tools/list, When halopsa_tickets_update is listed, Then client_id, site_id and user_id are optional integer inputs, none required, and every baseline input is still present.",
+  "type": "auto",
+  "tests": [
+   "tests/test_tools.py::test_tickets_update_lists_client_site_user",
+   "tests/test_tools.py::test_parameters_are_backward_compatible"
+  ]
+ },
+ {
+  "id": "TC2",
+  "ac": "AC2",
+  "dw": "DW2",
+  "text": "Given a ticket under client 3 and valid site 30 and user 41 of client 12, When the tool is called with all three, Then POST /Tickets carries client_id 12, site_id 30, user_id 41 and the returned ticket shows them.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_tickets_update_sets_client_site_and_user"
+  ]
+ },
+ {
+  "id": "TC3",
+  "ac": "AC3",
+  "dw": "DW3",
+  "text": "Given site 31 belongs to client 7, When called with client_id 12 and site_id 31, Then invalid_argument names the site and client and no POST /Tickets is made.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_tickets_update_site_of_another_client_is_refused"
+  ]
+ },
+ {
+  "id": "TC4",
+  "ac": "AC4",
+  "dw": "DW3",
+  "text": "Given user 42 belongs to client 7, When called with client_id 12 and user_id 42, Then invalid_argument names the contact and nothing is written.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_tickets_update_user_of_another_client_is_refused"
+  ]
+ },
+ {
+  "id": "TC5",
+  "ac": "AC4",
+  "dw": "DW3",
+  "text": "Given user 43 belongs to client 12 but site 31, When called with client_id 12, site_id 30 and user_id 43, Then invalid_argument names the site mismatch and nothing is written.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_tickets_update_user_of_another_site_is_refused"
+  ]
+ },
+ {
+  "id": "TC6",
+  "ac": "AC5",
+  "dw": "DW3",
+  "text": "Given the ticket is under client 3, When called with client_id 12 and no site_id, Then invalid_argument asks for site_id and nothing is written; with the ticket's own client and no site_id the call succeeds.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_tickets_update_client_change_needs_site",
+   "tests/test_handlers.py::test_tickets_update_same_client_needs_no_site"
+  ]
+ },
+ {
+  "id": "TC7",
+  "ac": "AC6",
+  "dw": "DW3",
+  "text": "Given GET /Site/99999 returns 404, When called with site_id 99999, Then not_found names site 99999 and nothing is written (same for a missing client and a missing contact).",
+  "type": "auto",
+  "tests": [
+   "tests/test_records.py::test_tickets_update_for_a_missing_site_client_or_contact_is_not_found"
+  ]
+ },
+ {
+  "id": "TC8",
+  "ac": "AC7",
+  "dw": "DW2",
+  "text": "Given Halo accepts the POST but the re-read still shows the old client, When called, Then upstream_error names client_id and the value Halo kept.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_tickets_update_association_that_does_not_stick_fails"
+  ]
+ },
+ {
+  "id": "TC9",
+  "ac": "AC9",
+  "dw": "DW1",
+  "text": "Given none of the three inputs, When called with summary only, Then the posted body is the same as before and no /Client, /Site or /Users call is made.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_tickets_update_without_association_makes_no_extra_calls"
+  ]
+ },
+ {
+  "id": "TC10",
+  "ac": "AC2",
+  "dw": "DW2",
+  "text": "On the HaloPSA test tenant, update a test ticket with a test client's site and user, read it back with halopsa_tickets_get and open the ticket's action history in Halo. Then client, site and end user are the new values and the history shows the change.",
+  "type": "manual",
+  "precond": "Needs a real vendor account: HaloPSA test tenant, a test ticket named qa-PRD-22719-*, and a second test client with one site and one user. Called through the connector as an agent calls it.",
+  "steps": [
+   "Create a test ticket under any client (qa-PRD-22719-<n>)",
+   "Call halopsa_tickets_update with ticket_id, client_id, site_id, user_id of the second client's site and user",
+   "Call halopsa_tickets_get for the ticket and compare client, site, end user",
+   "Open the ticket's action history in Halo"
+  ],
+  "expect": "halopsa_tickets_get and the update response show the new client, site and end user; the action history lists the change.",
+  "result": "untested"
+ },
+ {
+  "id": "TC11",
+  "ac": "AC8",
+  "dw": "DW4",
+  "text": "On the same test ticket, change the end user again and check whether Halo sent anything to the client; try dont_do_rules once. Then the finding is written on the card and the tool description states it.",
+  "type": "manual",
+  "precond": "Needs a real vendor account: HaloPSA test tenant and a test contact whose mailbox can be read.",
+  "steps": [
+   "Change the end user of the test ticket through halopsa_tickets_update",
+   "Check the test contact's mailbox, the portal and the action history for a notification",
+   "Repeat with the suppress candidate (dont_do_rules) and compare",
+   "Write the finding on the card and in the tool description"
+  ],
+  "expect": "The card states whether the client is notified and whether a suppress switch exists; the tool description says the same.",
+  "result": "untested"
+ }
+]
