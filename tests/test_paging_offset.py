@@ -26,8 +26,21 @@ _BIG_DETAIL_FIELDS = (
     # names instead, carried at the same short per-field size (~48 chars, well under every
     # _shrink() text_limit down to 80), so the cut path still gets exercised for that tool too;
     # every other PAGED/WHOLE tool just carries a few more harmless passthrough fields.
-    "firstname", "surname", "title", "jobtitle", "department", "emailaddress", "email2", "email3",
-    "phonenumber", "phonenumber_preferred", "mobilenumber", "mobilenumber2", "client_name", "site_name", "notes",
+    "firstname",
+    "surname",
+    "title",
+    "jobtitle",
+    "department",
+    "emailaddress",
+    "email2",
+    "email3",
+    "phonenumber",
+    "phonenumber_preferred",
+    "mobilenumber",
+    "mobilenumber2",
+    "client_name",
+    "site_name",
+    "notes",
 )
 
 

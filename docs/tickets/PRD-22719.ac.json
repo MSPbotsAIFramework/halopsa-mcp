@@ -8,7 +8,9 @@
   "tests": [
    "tests/test_tools.py::test_tickets_update_lists_client_site_user",
    "tests/test_tools.py::test_parameters_are_backward_compatible"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_lists_client_site_user, test_parameters_are_backward_compatible"
  },
  {
   "id": "TC2",
@@ -18,7 +20,9 @@
   "type": "auto",
   "tests": [
    "tests/test_handlers.py::test_tickets_update_sets_client_site_and_user"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_sets_client_site_and_user"
  },
  {
   "id": "TC3",
@@ -28,7 +32,9 @@
   "type": "auto",
   "tests": [
    "tests/test_handlers.py::test_tickets_update_site_of_another_client_is_refused"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_site_of_another_client_is_refused"
  },
  {
   "id": "TC4",
@@ -38,7 +44,9 @@
   "type": "auto",
   "tests": [
    "tests/test_handlers.py::test_tickets_update_user_of_another_client_is_refused"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_user_of_another_client_is_refused"
  },
  {
   "id": "TC5",
@@ -48,7 +56,9 @@
   "type": "auto",
   "tests": [
    "tests/test_handlers.py::test_tickets_update_user_of_another_site_is_refused"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_user_of_another_site_is_refused"
  },
  {
   "id": "TC6",
@@ -59,7 +69,9 @@
   "tests": [
    "tests/test_handlers.py::test_tickets_update_client_change_needs_site",
    "tests/test_handlers.py::test_tickets_update_same_client_needs_no_site"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_client_change_needs_site, test_tickets_update_same_client_needs_no_site"
  },
  {
   "id": "TC7",
@@ -69,7 +81,9 @@
   "type": "auto",
   "tests": [
    "tests/test_records.py::test_tickets_update_for_a_missing_site_client_or_contact_is_not_found"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_for_a_missing_site_client_or_contact_is_not_found"
  },
  {
   "id": "TC8",
@@ -79,7 +93,9 @@
   "type": "auto",
   "tests": [
    "tests/test_handlers.py::test_tickets_update_association_that_does_not_stick_fails"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_association_that_does_not_stick_fails"
  },
  {
   "id": "TC9",
@@ -89,7 +105,9 @@
   "type": "auto",
   "tests": [
    "tests/test_handlers.py::test_tickets_update_without_association_makes_no_extra_calls"
-  ]
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 180 passed (dev07, 2026-12-09): test_tickets_update_without_association_makes_no_extra_calls"
  },
  {
   "id": "TC10",
@@ -105,7 +123,8 @@
    "Open the ticket's action history in Halo"
   ],
   "expect": "halopsa_tickets_get and the update response show the new client, site and end user; the action history lists the change.",
-  "result": "untested"
+  "result": "untested",
+  "evidence": "Not run: needs a real vendor account (HaloPSA test tenant); no HaloPSA credentials in the dev environment. To be verified at review/INT."
  },
  {
   "id": "TC11",
@@ -121,6 +140,7 @@
    "Write the finding on the card and in the tool description"
   ],
   "expect": "The card states whether the client is notified and whether a suppress switch exists; the tool description says the same.",
-  "result": "untested"
+  "result": "untested",
+  "evidence": "Not run: needs a real vendor account (HaloPSA test tenant); no HaloPSA credentials in the dev environment. To be verified at review/INT."
  }
 ]

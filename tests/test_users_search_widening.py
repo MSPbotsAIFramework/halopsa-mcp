@@ -37,7 +37,9 @@ ROW = {
 
 
 async def test_query_omitted_lists_every_contact(respx_mock, call):
-    route = respx_mock.get(f"{API}/Users").mock(return_value=httpx.Response(200, json={"record_count": 1, "users": [ROW]}))
+    route = respx_mock.get(f"{API}/Users").mock(
+        return_value=httpx.Response(200, json={"record_count": 1, "users": [ROW]})
+    )
     out = await call("halopsa_users_search")
     assert "search" not in route.calls.last.request.url.params
     assert [r["id"] for r in out["items"]] == [42]

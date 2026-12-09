@@ -233,3 +233,16 @@ async def test_bad_argument_types_use_the_envelope(call):
     for tool, args in (("halopsa_tickets_get", {"ticket_id": "abc"}), ("halopsa_lookups_get", {"kinds": ["bogus"]})):
         error = (await call(tool, **args))["error"]
         assert error["code"] == "invalid_argument" and error["retryable"] is False
+
+
+async def test_tickets_update_for_a_missing_site_client_or_contact_is_not_found(respx_mock, call):
+    respx_mock.get(f"{API}/Tickets/900").mock(return_value=httpx.Response(200, json={"id": 900, "client_id": 12}))
+    respx_mock.get(f"{API}/Client/12").mock(return_value=httpx.Response(200, json={"id": 12}))
+    respx_mock.get(f"{API}/Client/99999").mock(return_value=httpx.Response(404))
+    respx_mock.get(f"{API}/Site/99999").mock(return_value=httpx.Response(404))
+    respx_mock.get(f"{API}/Users/99999").mock(return_value=httpx.Response(404))
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(201, json={"id": 900}))
+    for args, word in (({"client_id": 99999}, "client"), ({"site_id": 99999}, "site"), ({"user_id": 99999}, "contact")):
+        out = await call("halopsa_tickets_update", ticket_id=900, **args)
+        assert out["error"]["code"] == "not_found" and f"No {word} 99999" in out["error"]["message"]
+    assert not post.called
