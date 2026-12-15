@@ -162,3 +162,42 @@ async def test_lookups_table_continues_by_offset(respx_mock, call):
             break
         start = {"offset": out["next_offset"]}
     assert ids == list(range(300))
+
+
+def capped_api(respx_mock, path, key, rows, cap, count=None):
+    """Fake Halo endpoint that serves at most `cap` records per page whatever page_size asks for."""
+
+    def reply(request):
+        params = request.url.params
+        size = min(int(params["page_size"]), cap)
+        number = int(params["page_no"])
+        total = len(rows) if count is None else count
+        return httpx.Response(200, json={"record_count": total, key: rows[(number - 1) * size : number * size]})
+
+    return respx_mock.get(url__regex=rf"{re.escape(API + path)}(\?.*)?$").mock(side_effect=reply)
+
+
+@pytest.mark.parametrize("limit", [None, 100, 200])
+async def test_halo_capping_the_page_size_still_walks_every_record_once(respx_mock, call, limit):
+    # R14-1: Halo served 50 assets for page_size 200; offset 50 mapped back onto page 1, came back
+    # empty with has_more true and next_offset 50, and the client called it again and again.
+    capped_api(respx_mock, "/Asset", "assets", [{"id": i} for i in range(137)], cap=50)
+    ids, _ = await walk(call, "halopsa_assets_list", {} if limit is None else {"limit": limit})
+    assert ids == list(range(137))
+
+
+async def test_an_empty_page_never_says_there_is_more(respx_mock, call):
+    # record_count larger than what Halo will page through (e.g. it ignores a filter in the count)
+    capped_api(respx_mock, "/Asset", "assets", [{"id": i} for i in range(50)], cap=50, count=1234)
+    ids, calls = await walk(call, "halopsa_assets_list", {"client_id": 12, "limit": 200})
+    assert ids == list(range(50))
+    assert calls < 10
+    out = await call("halopsa_assets_list", client_id=12, limit=200, offset=50)
+    assert out["items"] == [] and out["has_more"] is False and "next_offset" not in out
+
+
+async def test_a_far_offset_with_a_capped_page_size_returns_the_right_records(respx_mock, call):
+    capped_api(respx_mock, "/Asset", "assets", [{"id": i} for i in range(230)], cap=50)
+    out = await call("halopsa_assets_list", limit=200, offset=200)
+    assert [r["id"] for r in out["items"]] == list(range(200, 230))
+    assert out["has_more"] is False

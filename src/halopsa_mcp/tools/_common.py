@@ -74,6 +74,9 @@ def window(rows: list[dict[str, Any]], size: int, offset: int | None) -> dict[st
     return _result(rows[start : start + size], size, start, len(rows) > start + size, len(rows))
 
 
+MIN_CAPPED_PAGE = 10  # a short page this big is Halo's own page cap, not a few records left over
+
+
 async def fetch_page(
     client: HaloClient, path: str, key: str, params: dict[str, Any], size: int, offset: int | None
 ) -> dict[str, Any]:
@@ -83,13 +86,27 @@ async def fetch_page(
     may hold fewer than ``size`` records; ``next_offset`` then starts at the next page.
     """
     start = max(int(offset or 0), 0)
-    number = start // size + 1
-    first = (number - 1) * size
-    payload = await client.get(path, {**params, "pageinate": True, "page_size": size, "page_no": number})
+    page = size
+    number = start // page + 1
+    first = (number - 1) * page
+    payload = await client.get(path, {**params, "pageinate": True, "page_size": page, "page_no": number})
     rows = api_rows(payload, key)
     total = record_count(payload)
-    has_more = total > first + len(rows) if total is not None else len(rows) >= size
-    return _result(rows[start - first :], size, start, has_more, total)
+    if MIN_CAPPED_PAGE <= len(rows) < page and total is not None and first + len(rows) != total:
+        # A short page that is not the last one: Halo caps the page size below page_size (seen at 50
+        # on /Asset). Page by the size it really serves, or offsets past it map back onto the wrong
+        # page, come back empty with the same next_offset, and a client paging on loops (R14-1).
+        page = len(rows)
+        number = start // page + 1
+        first = (number - 1) * page
+        payload = await client.get(path, {**params, "pageinate": True, "page_size": page, "page_no": number})
+        rows = api_rows(payload, key)
+        total = record_count(payload)
+    items = rows[start - first :]
+    has_more = total > first + len(rows) if total is not None else len(rows) >= page
+    if not items:
+        has_more = False  # an empty page never sends the client on to the same offset again
+    return _result(items, size, start, has_more, total)
 
 
 # Halo writes "no date" as 1899-12-30 / 1900-01-01.
