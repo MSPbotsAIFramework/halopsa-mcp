@@ -934,5 +934,50 @@
    "title": "halopsa_test_connectionArguments",
    "type": "object"
   }
+ },
+ {
+  "name": "halopsa_audit_list",
+  "description": "List a ticket's field-change history from HaloPSA's audit log (read-only)",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "ticket_id": {
+     "type": "integer"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "full_response": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "ticket_id"
+   ]
+  }
  }
 ]

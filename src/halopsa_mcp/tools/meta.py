@@ -17,7 +17,7 @@ from ._common import LOCAL, READ
 
 DOMAINS: dict[str, tuple[str, tuple[str, ...]]] = {
     "tickets": (
-        "Ticket management - list, get, create, update tickets, add notes and attach files",
+        "Ticket management - list, get, create, update tickets, add notes, attach files and read field-change history",
         (
             "halopsa_tickets_list",
             "halopsa_tickets_get",
@@ -26,6 +26,7 @@ DOMAINS: dict[str, tuple[str, tuple[str, ...]]] = {
             "halopsa_tickets_add_action",
             "halopsa_tickets_add_attachment",
             "halopsa_tickets_list_actions",
+            "halopsa_audit_list",
         ),
     ),
     "clients": (

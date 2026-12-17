@@ -1,0 +1,133 @@
+[
+ {
+  "id": "TC1",
+  "ac": "AC1",
+  "dw": "DW1",
+  "text": "Given the mocked /Audit returns rows for tickettype_id 1 -> 3 and category_1 for ticket 8063, When halopsa_audit_list(ticket_id=8063) is called, Then items hold each row with date, value, from, to and agent_id, and keys HaloPSA did not send are absent.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_audit_list_maps_rows"
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 194 passed (2026-12-17, dev03); test_audit_list_maps_rows green"
+ },
+ {
+  "id": "TC2",
+  "ac": "AC2",
+  "dw": "DW1",
+  "text": "Given /Audit returns an empty list for an existing ticket, When the tool is called, Then items is [] and there is no error key.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_audit_list_empty_is_not_an_error"
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 194 passed (2026-12-17, dev03); test_audit_list_empty_is_not_an_error green"
+ },
+ {
+  "id": "TC3",
+  "ac": "AC3",
+  "dw": "DW3",
+  "text": "Given any call, When the tool runs, Then exactly one GET /Audit request is sent with only the ticket_id query parameter, and no POST/PUT/PATCH/DELETE request is sent.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_audit_list_only_get_with_ticket_id"
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 194 passed (2026-12-17, dev03); test_audit_list_only_get_with_ticket_id green"
+ },
+ {
+  "id": "TC4",
+  "ac": "AC4",
+  "dw": "DW4",
+  "text": "Given /Audit returns no rows for a ticket id that is not on the caller's HaloPSA instance, When the tool is called with it, Then items is [] (no other-tenant data) and no extra call is made to /Tickets.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_audit_list_foreign_ticket_returns_nothing"
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 194 passed (2026-12-17, dev03); test_audit_list_foreign_ticket_returns_nothing green"
+ },
+ {
+  "id": "TC5",
+  "ac": "AC5",
+  "dw": "DW1",
+  "text": "Given ticket_id is not a positive integer (for example 'abc'), When the tool is called, Then the error envelope code is invalid_argument and no HTTP request is made.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_audit_list_rejects_bad_ticket_id"
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 194 passed (2026-12-17, dev03); test_audit_list_rejects_bad_ticket_id green"
+ },
+ {
+  "id": "TC6",
+  "ac": "AC6",
+  "dw": "DW1",
+  "text": "Given no HaloPSA credential headers, When the tool is called, Then code is not_configured; given HaloPSA answers 403 on /Audit, Then code is unauthorized with HaloPSA's message.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_audit_list_not_configured",
+   "tests/test_handlers.py::test_audit_list_forbidden_is_unauthorized"
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 194 passed (2026-12-17, dev03); test_audit_list_not_configured, test_audit_list_forbidden_is_unauthorized green"
+ },
+ {
+  "id": "TC7",
+  "ac": "AC7",
+  "dw": "DW1",
+  "text": "Given /Audit returns 250 rows, When the tool is called with limit=100 and then with each next_offset, Then the pages hold 100, 100 and 50 rows with has_more true, true, false.",
+  "type": "auto",
+  "tests": [
+   "tests/test_handlers.py::test_audit_list_pages_by_offset"
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 194 passed (2026-12-17, dev03); test_audit_list_pages_by_offset green"
+ },
+ {
+  "id": "TC8",
+  "ac": "AC8",
+  "dw": "DW3",
+  "text": "Given the connector after the change, When tools/list is compared with tests/fixtures/tools_baseline.json, Then halopsa_audit_list is present with only ticket_id required and no existing tool lost a parameter or gained a required one.",
+  "type": "auto",
+  "tests": [
+   "tests/test_tools.py::test_tool_names_match_baseline",
+   "tests/test_tools.py::test_parameters_are_backward_compatible"
+  ],
+  "result": "pass",
+  "evidence": "uv run pytest -q: 194 passed (2026-12-17, dev03); test_tool_names_match_baseline, test_parameters_are_backward_compatible green"
+ },
+ {
+  "id": "TC9",
+  "ac": "AC1",
+  "dw": "DW1",
+  "text": "Given INT tenant 2q whose HaloPSA is mspbotstest, When halopsa_audit_list is called for ticket 8063 (and 8144), Then the rows include tickettype_id 1 -> 3 and a category_1 change, each with the technician's agent_id and a date.",
+  "type": "manual",
+  "steps": [
+   "Open an agent on INT tenant 2q that has the HaloPSA connector",
+   "Call halopsa_audit_list with ticket_id 8063",
+   "Check the rows for value tickettype_id from 1 to 3 and a category_1 change with agent_id and date",
+   "Repeat for 8144"
+  ],
+  "expect": "Rows for tickettype_id 1 -> 3 and category_1 present with agent_id and date",
+  "notes": "needs a real vendor account (HaloPSA mspbotstest via INT 2q)",
+  "result": "untested",
+  "evidence": "Not run: needs a real HaloPSA tenant / INT tenant 2q (no account on this leg); to be verified after INT publish"
+ },
+ {
+  "id": "TC10",
+  "ac": "AC9",
+  "dw": "DW2",
+  "text": "Given the tool on INT, When a 2q triage analysis runs, Then it runs in audit mode and its learned columns show Ticket type and Category as set at triage; the FRE2 answer key numbers still match.",
+  "type": "manual",
+  "steps": [
+   "Run a 2q triage analysis on INT (New UI dev)",
+   "Confirm the run mode is audit, not actions",
+   "Check the learned columns Ticket type and Category against the FRE2 answer key"
+  ],
+  "expect": "Audit mode; Ticket type and Category learned; answer key matches",
+  "notes": "needs the triage analysis in mb-platform-agent on INT; owner: New UI dev (card, intake note)",
+  "result": "untested",
+  "evidence": "Not run: needs a real HaloPSA tenant / INT tenant 2q (no account on this leg); to be verified after INT publish"
+ }
+]
