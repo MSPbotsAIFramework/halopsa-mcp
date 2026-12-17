@@ -103,7 +103,7 @@ attachments, clients and contacts).
 | Area | Tools |
 |---|---|
 | Discovery | `halopsa_navigate`, `halopsa_status`, `halopsa_test_connection` |
-| Tickets | `halopsa_tickets_list`, `halopsa_tickets_get`, `halopsa_tickets_create`, `halopsa_tickets_update`, `halopsa_tickets_add_action`, `halopsa_tickets_add_attachment`, `halopsa_tickets_list_actions` |
+| Tickets | `halopsa_tickets_list`, `halopsa_tickets_get`, `halopsa_tickets_create`, `halopsa_tickets_update`, `halopsa_tickets_add_action`, `halopsa_tickets_add_attachment`, `halopsa_tickets_list_actions`, `halopsa_audit_list` |
 | Clients | `halopsa_clients_list`, `halopsa_clients_get`, `halopsa_clients_create`, `halopsa_clients_search` |
 | Assets | `halopsa_assets_list`, `halopsa_assets_get`, `halopsa_assets_search`, `halopsa_assets_list_types` |
 | Agents and teams | `halopsa_agents_list`, `halopsa_agents_get`, `halopsa_teams_list` |
@@ -142,6 +142,12 @@ Behaviour notes:
   value, unless `full_response` is true. With `include_actions`, actions are paged with
   `actions_limit` / `actions_offset` (`next_actions_offset`). `halopsa_users_get` returns the contact
   the same way; the other get tools drop empty values and "no date" dates.
+- `halopsa_audit_list` lists a ticket's field-change history with one `GET /Audit?ticket_id=` (read-only,
+  no other filters). Each row keeps `date`, `value` (HaloPSA's field key, e.g. `tickettype_id`, `category_1`),
+  `from`, `to` and `agent_id` (the HaloPSA agent who made the change), plus `id` when sent, in the standard
+  list envelope. A ticket with no history, or an id unknown to this HaloPSA instance, returns an empty list.
+  If the HaloPSA application is not allowed to read audit it returns `unauthorized`; grant the permission
+  on the API application.
 - `halopsa_tickets_list_actions` lists a ticket's actions with HaloPSA's own `/Actions` filters
   (exclude system events, exclude private notes, agent/supplier/important/child-notes-only, include
   HTML note/email body, include attachment info, SLA-only, conversation-only) passed through only when

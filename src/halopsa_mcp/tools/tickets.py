@@ -3,7 +3,8 @@
 """Tickets and ticket actions (notes).
 
 HaloPSA saves tickets and actions with ``POST /Tickets`` / ``POST /Actions`` and a JSON array;
-an object that carries ``id`` updates the existing record.
+an object that carries ``id`` updates the existing record. ``halopsa_audit_list`` reads a ticket's
+field-change history from ``GET /Audit`` (PRD-22890).
 """
 
 import base64
@@ -72,6 +73,10 @@ LIST_ACTIONS_FIELDS = ACTION_FIELDS + (
 )
 DEFAULT_ACTIONS = 20
 MAX_ACTIONS = 100
+# PRD-22890: /Audit row keys the tool keeps (absent keys are dropped by pick())
+AUDIT_FIELDS = ("id", "date", "value", "from", "to", "agent_id")
+AUDIT_DEFAULT = 100
+AUDIT_MAX = 200
 DEFAULT_LIST_ACTIONS = DEFAULT_ACTIONS  # same default page size as halopsa_tickets_get's include_actions
 # What a ticket returns by default. Halo's ticket has about 1,000 fields, most of them settings; with
 # its custom field definitions a new ticket is about 70,000 characters.
@@ -664,6 +669,34 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             if total is not None:
                 result["total_count"] = total
             return result
+
+        return await run(settings, handler)
+
+    @mcp.tool(
+        name="halopsa_audit_list",
+        description=(
+            "List a ticket's field-change history from HaloPSA's audit log (read-only): for each change the "
+            "date, the field key (value), the old value (from), the new value (to) and the HaloPSA agent_id. "
+            "Use it for changes that have no action row, such as ticket type or category"
+        ),
+        annotations=READ,
+        structured_output=False,
+    )
+    async def halopsa_audit_list(
+        ticket_id: int,
+        limit: Annotated[
+            int | None, Field(description=f"Rows per page (default {AUDIT_DEFAULT}, max {AUDIT_MAX}).")
+        ] = None,
+        offset: Offset = None,
+        full_response: FullResponse = None,
+    ) -> str:
+        size = cap(limit, AUDIT_DEFAULT, AUDIT_MAX)
+
+        async def handler(client: api.HaloClient):
+            # PRD-22890: one GET, ticket_id only; no existence check, so an unknown ticket is an empty list.
+            payload = await client.get("/Audit", {"ticket_id": seg(ticket_id)})
+            rows = api.rows(payload, "audit")
+            return window(rows if full_response else [pick(r, AUDIT_FIELDS) for r in rows], size, offset)
 
         return await run(settings, handler)
 

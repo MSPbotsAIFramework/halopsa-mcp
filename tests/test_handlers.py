@@ -901,3 +901,100 @@ async def test_tickets_update_without_association_makes_no_extra_calls(respx_moc
     out = await call("halopsa_tickets_update", ticket_id=5, summary="S")
     assert sent(post) == [{"id": 5, "summary": "S"}]
     assert out["id"] == 5 and len(respx_mock.calls) == 2  # token + POST only
+
+
+# ---- halopsa_audit_list (PRD-22890) ------------------------------------------
+
+
+async def test_audit_list_maps_rows(respx_mock, call):
+    # TC1 (AC1)
+    respx_mock.get(f"{API}/Audit").mock(
+        return_value=httpx.Response(
+            200,
+            json=[
+                {
+                    "id": 1,
+                    "ticket_id": 8063,
+                    "date": "2026-12-16T10:00:00Z",
+                    "value": "tickettype_id",
+                    "from": "1",
+                    "to": "3",
+                    "agent_id": 7,
+                },
+                {"date": "2026-12-16T10:01:00Z", "value": "category_1", "from": "A", "to": "B", "agent_id": 7, "x": 1},
+            ],
+        )
+    )
+    out = await call("halopsa_audit_list", ticket_id=8063)
+    assert out["items"] == [
+        {"id": 1, "date": "2026-12-16T10:00:00Z", "value": "tickettype_id", "from": "1", "to": "3", "agent_id": 7},
+        {"date": "2026-12-16T10:01:00Z", "value": "category_1", "from": "A", "to": "B", "agent_id": 7},
+    ]
+
+
+async def test_audit_list_empty_is_not_an_error(respx_mock, call):
+    # TC2 (AC2)
+    respx_mock.get(f"{API}/Audit").mock(return_value=httpx.Response(200, json=[]))
+    out = await call("halopsa_audit_list", ticket_id=5)
+    assert out["items"] == [] and "error" not in out
+
+
+async def test_audit_list_only_get_with_ticket_id(respx_mock, call):
+    # TC3 (AC3)
+    route = respx_mock.get(f"{API}/Audit").mock(return_value=httpx.Response(200, json={"audit": []}))
+    await call("halopsa_audit_list", ticket_id=8063)
+    assert route.call_count == 1
+    assert dict(route.calls.last.request.url.params) == {"ticket_id": "8063"}
+    # the OAuth token request is a POST; every call to the HaloPSA API itself is a GET
+    assert all(c.request.method == "GET" for c in respx_mock.calls if str(c.request.url).startswith(API))
+
+
+async def test_audit_list_foreign_ticket_returns_nothing(respx_mock, call):
+    # TC4 (AC4)
+    respx_mock.get(f"{API}/Audit").mock(return_value=httpx.Response(200, json=[]))
+    out = await call("halopsa_audit_list", ticket_id=99999999)
+    assert out["items"] == [] and out["has_more"] is False and "error" not in out
+
+
+async def test_audit_list_rejects_bad_ticket_id(respx_mock, call):
+    # TC5 (AC5)
+    route = respx_mock.get(f"{API}/Audit")
+    out = await call("halopsa_audit_list", ticket_id="abc")
+    assert out["error"]["code"] == "invalid_argument" and not route.called
+
+
+async def test_audit_list_not_configured(call):
+    # TC6 (AC6)
+    from halopsa_mcp import credentials
+
+    token = credentials._current.set(None)
+    try:
+        out = await call("halopsa_audit_list", ticket_id=5)
+    finally:
+        credentials._current.reset(token)
+    assert out["error"]["code"] == "not_configured"
+
+
+async def test_audit_list_forbidden_is_unauthorized(respx_mock, call):
+    # TC6 (AC6)
+    respx_mock.get(f"{API}/Audit").mock(return_value=httpx.Response(403, json={"message": "no audit access"}))
+    out = await call("halopsa_audit_list", ticket_id=5)
+    assert out["error"]["code"] == "unauthorized"
+
+
+async def test_audit_list_pages_by_offset(respx_mock, call):
+    # TC7 (AC7)
+    rows = [{"date": str(i), "value": "status_id", "from": "1", "to": "2", "agent_id": 1} for i in range(250)]
+    respx_mock.get(f"{API}/Audit").mock(return_value=httpx.Response(200, json=rows))
+    out = await call("halopsa_audit_list", ticket_id=5, limit=100)
+    assert out["count"] == 100 and out["has_more"] is True and out["next_offset"] == 100
+    out = await call("halopsa_audit_list", ticket_id=5, limit=100, offset=100)
+    assert out["count"] == 100 and out["has_more"] is True and out["next_offset"] == 200
+    out = await call("halopsa_audit_list", ticket_id=5, limit=100, offset=200)
+    assert out["count"] == 50 and out["has_more"] is False
+
+
+async def test_audit_list_full_response_is_unslimmed(respx_mock, call):
+    respx_mock.get(f"{API}/Audit").mock(return_value=httpx.Response(200, json=[{"value": "team", "x": 1}]))
+    out = await call("halopsa_audit_list", ticket_id=5, full_response=True)
+    assert out["items"] == [{"value": "team", "x": 1}]
