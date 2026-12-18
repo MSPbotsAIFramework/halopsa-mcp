@@ -81,6 +81,13 @@ async def test_annotations(mcp):
         assert tool.annotations.destructiveHint is False, name  # no delete tools
 
 
+async def test_audit_list_is_declared_read_only(mcp):
+    # PRD-22908: the platform offers agents only tools declared read-only; pin this one by name, not by suffix rule.
+    tool = (await _tools(mcp))["halopsa_audit_list"]
+    assert tool.annotations.readOnlyHint is True
+    assert tool.annotations.destructiveHint is False
+
+
 async def test_no_agent_id_parameter(mcp):
     # The platform injects its own value into parameters named agent_id.
     for tool in (await _tools(mcp)).values():
