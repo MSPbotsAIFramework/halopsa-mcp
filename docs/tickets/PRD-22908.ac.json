@@ -1,0 +1,42 @@
+[
+ {
+  "id": "TC1",
+  "ac": "AC1",
+  "dw": "DW1",
+  "text": "Given the connector, When tools/list is read, Then halopsa_audit_list has readOnlyHint true and destructiveHint false.",
+  "type": "auto",
+  "tests": ["tests/test_tools.py::test_audit_list_is_declared_read_only"],
+  "result": "untested",
+  "evidence": "Not run yet: written by the design leg; dev runs it"
+ },
+ {
+  "id": "TC2",
+  "ac": "AC2",
+  "dw": "DW3",
+  "text": "Given the repo at the work branch head, When searched for a guard exception or allow-list entry for halopsa_audit_list, Then none exists and the tool uses the shared READ annotation.",
+  "type": "manual",
+  "steps": [
+    "rg -i 'shadow|allow.?list' src tests",
+    "Open src/halopsa_mcp/tools/tickets.py around the halopsa_audit_list registration"
+  ],
+  "expect": "No hit for a guard exception or allow-list; the registration uses annotations=READ",
+  "result": "untested",
+  "evidence": "Design leg checked main @ 5fbfb84: no hit, annotations=READ at tickets.py:682; dev re-checks on the work branch"
+ },
+ {
+  "id": "TC3",
+  "ac": "AC3",
+  "dw": "DW2",
+  "text": "Given INT after publish and Refresh Tools on the HaloPSA connector, When the agent Ticket Triage (14) in Shadow stage is opened, Then halopsa_audit_list is listed among its tools.",
+  "type": "manual",
+  "steps": [
+    "Publish main to INT and run Refresh Tools on the HaloPSA connector",
+    "Open the Shadow-stage Ticket Triage agent (for example Ticket Triage (14))",
+    "Look at its tool list"
+  ],
+  "expect": "halopsa_audit_list is listed (not OFF); if not, record exactly what the agent shows",
+  "notes": "needs a Shadow-stage Ticket Triage agent on INT; precond: Refresh Tools done after the INT publish",
+  "result": "untested",
+  "evidence": "Not run: needs INT and the agent (no account on the design leg)"
+ }
+]
