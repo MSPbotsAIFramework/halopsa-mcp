@@ -35,11 +35,17 @@ DOMAINS: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
     "assets": (
         "Asset management - list and get hardware/software assets, configurations",
-        ("halopsa_assets_list", "halopsa_assets_get", "halopsa_assets_search", "halopsa_assets_list_types"),
+        (
+            "halopsa_assets_list",
+            "halopsa_assets_get",
+            "halopsa_assets_search",
+            "halopsa_assets_list_types",
+            "halopsa_asset_types_get",
+        ),
     ),
     "agents": (
         "Agent management - list and get support staff and technician information, and teams",
-        ("halopsa_agents_list", "halopsa_agents_get", "halopsa_teams_list"),
+        ("halopsa_agents_list", "halopsa_agents_get", "halopsa_teams_list", "halopsa_teams_get"),
     ),
     "invoices": (
         "Invoice management - list and get billing and invoice information",
@@ -49,7 +55,13 @@ DOMAINS: dict[str, tuple[str, tuple[str, ...]]] = {
         "Reference data - read the tenant's ticket statuses, priorities, ticket types, Category 1-4 values and "
         "SLA details (including an SLA's priority list), so ids and category strings are resolved live instead "
         "of hardcoded",
-        ("halopsa_lookups_get", "halopsa_sla_get"),
+        (
+            "halopsa_lookups_get",
+            "halopsa_sla_get",
+            "halopsa_ticket_types_get",
+            "halopsa_statuses_get",
+            "halopsa_categories_get",
+        ),
     ),
     "users": (
         "Contact management - search, get, create (with duplicate-prevention by email) and update "
@@ -62,7 +74,10 @@ DOMAINS: dict[str, tuple[str, tuple[str, ...]]] = {
             "halopsa_phone_search",
         ),
     ),
-    "sites": ("Site management - list sites, optionally scoped to one client", ("halopsa_sites_list",)),
+    "sites": (
+        "Site management - list sites, optionally scoped to one client",
+        ("halopsa_sites_list", "halopsa_sites_get"),
+    ),
 }
 
 Domain = Literal["tickets", "clients", "assets", "agents", "invoices", "lookups", "users", "sites"]

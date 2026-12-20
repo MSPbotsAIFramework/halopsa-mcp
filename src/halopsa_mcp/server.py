@@ -11,7 +11,7 @@ from starlette.routing import Mount, Route
 from ._arguments import EnvelopeFastMCP
 from .config import Settings
 from .credentials import CredentialMiddleware
-from .tools import agents, assets, clients, invoices, lookups, meta, sites, tickets, users
+from .tools import agents, assets, clients, invoices, lookups, meta, sites, tickets, users, visible
 
 INSTRUCTIONS = (
     "HaloPSA is the PSA (ticketing, CRM and billing) system the MSP runs its service desk in. "
@@ -37,7 +37,7 @@ def create_mcp(settings: Settings) -> EnvelopeFastMCP:
         # protection would reject them with 421.
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
     )
-    for module in (meta, tickets, clients, assets, agents, invoices, lookups, users, sites):
+    for module in (meta, tickets, clients, assets, agents, invoices, lookups, users, sites, visible):
         module.register(mcp, settings)
     return mcp
 

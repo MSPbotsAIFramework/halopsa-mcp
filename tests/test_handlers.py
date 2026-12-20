@@ -614,7 +614,12 @@ async def test_sites_list(respx_mock, call):
 
 async def test_navigate_lists_teams_under_agents(call):
     out = await call("halopsa_navigate", domain="agents")
-    assert [t["name"] for t in out["tools"]] == ["halopsa_agents_list", "halopsa_agents_get", "halopsa_teams_list"]
+    assert [t["name"] for t in out["tools"]] == [
+        "halopsa_agents_list",
+        "halopsa_agents_get",
+        "halopsa_teams_list",
+        "halopsa_teams_get",
+    ]
 
 
 async def test_status_reports_connectivity(respx_mock, call):
@@ -998,3 +1003,44 @@ async def test_audit_list_full_response_is_unslimmed(respx_mock, call):
     respx_mock.get(f"{API}/Audit").mock(return_value=httpx.Response(200, json=[{"value": "team", "x": 1}]))
     out = await call("halopsa_audit_list", ticket_id=5, full_response=True)
     assert out["items"] == [{"value": "team", "x": 1}]
+
+
+@pytest.mark.parametrize(
+    ("kind", "route", "key"),
+    [
+        ("sites", "Site", "sites"),
+        ("teams", "Team", "teams"),
+        ("asset_types", "AssetType", "assettypes"),
+        ("ticket_types", "TicketType", "tickettypes"),
+        ("statuses", "Status", ""),
+        ("categories", "Category", "categories"),
+    ],
+)
+@pytest.mark.parametrize("case", ["ok", "missing", "wrong", "inactive", "changed"])
+async def test_visible_summary(respx_mock, call, kind, route, key, case):
+    row = {"id": 2, "name": "example", "client_id": 5, "value": "example"}
+    fields = [] if case == "missing" else [row]
+    data = {key: fields, "record_count": len(fields)} if key else fields
+    respx_mock.get(f"{API}/{route}").mock(return_value=httpx.Response(200, json=data))
+    if case != "missing":
+        item = {**row, "id": 3 if case == "wrong" else 2, "inactive": case == "inactive", "extra": "omit"}
+        if case == "changed":
+            item.update(name="new", value="new")
+        respx_mock.get(f"{API}/{route}/2").mock(return_value=httpx.Response(200, json=item))
+    params = {"client_id": 5} if kind == "sites" else {}
+    out = await call(f"halopsa_{kind}_get", id=2, **params)
+    if case in ("ok", "changed"):
+        expected = {"id": 2, **params}
+        if case == "ok":
+            expected["value" if kind == "categories" else "name"] = "example"
+        assert out == expected
+    else:
+        assert out["error"]["code"] == "invalid_argument"
+
+
+async def test_site_company_must_match(respx_mock, call):
+    respx_mock.get(f"{API}/Site").mock(
+        return_value=httpx.Response(200, json={"sites": [{"id": 2, "client_id": 3}], "record_count": 1})
+    )
+    out = await call("halopsa_sites_get", id=2, client_id=5)
+    assert out["error"]["code"] == "invalid_argument"

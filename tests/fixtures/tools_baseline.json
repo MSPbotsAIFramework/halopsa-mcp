@@ -979,5 +979,135 @@
     "ticket_id"
    ]
   }
+ },
+ {
+  "name": "halopsa_teams_get",
+  "description": "Read a visible Team summary matching the selected list page.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
+  "name": "halopsa_asset_types_get",
+  "description": "Read a visible AssetType summary matching the selected list page.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
+  "name": "halopsa_sites_get",
+  "description": "Read a visible Site summary matching the selected list page.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "client_id": {
+     "type": "integer"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id",
+    "client_id"
+   ]
+  }
+ },
+ {
+  "name": "halopsa_ticket_types_get",
+  "description": "Read a visible TicketType summary matching the selected list page.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
+  "name": "halopsa_statuses_get",
+  "description": "Read a visible Status summary matching the selected list page.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
+ },
+ {
+  "name": "halopsa_categories_get",
+  "description": "Read a visible Category summary matching the selected list page.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "integer"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id"
+   ]
+  }
  }
 ]
