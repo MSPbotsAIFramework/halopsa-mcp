@@ -108,7 +108,7 @@ async def test_tools_list_snapshot(mcp):
     summary = {n: sorted(t.inputSchema.get("properties", {})) for n, t in tools.items()}
     assert summary["halopsa_tickets_update"][:3] == ["category_1", "category_2", "category_3"]
     assert "custom_fields" in summary["halopsa_tickets_update"]
-    assert len(tools) == 38
+    assert len(tools) == 37
 
 
 async def test_tickets_update_lists_client_site_user(mcp):

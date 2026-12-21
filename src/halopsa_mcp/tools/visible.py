@@ -9,21 +9,17 @@ from pydantic import Field
 
 from .. import _json, api
 from ..config import Settings
-from ._common import READ, Offset, ToolInputError, fetch_page, run, window, with_phones
+from ._common import READ, Offset, ToolInputError, run, window
 from .lookups import FIELDS, _active, _fit, _project
 
 Id = Annotated[int, Field(strict=True, ge=1, le=2147483647, description="Numeric ID from the list.")]
 Size = Annotated[int, Field(ge=1, le=50, description="Rows on the source page.")]
 
 
-async def _get(settings, path, table, key, size, offset, client_id=None):
+async def _get(settings, path, table, key, size, offset):
     async def handler(client: api.HaloClient):
         fields = ("id", "name")
-        if path == "/Site":
-            page = await fetch_page(client, path, table, {"client_id": client_id}, size, offset)
-            page["items"] = [with_phones(row, row) for row in page["items"]]
-            fields = ("id", "name", "client_id", "client_name")
-        elif table in FIELDS:
+        if table in FIELDS:
             params = {"type": "ticket"} if table == "statuses" else {}
             rows = api.rows(
                 await client.get(path, params), {"statuses": "", "ticket_types": "tickettypes"}.get(table, table)
@@ -40,12 +36,8 @@ async def _get(settings, path, table, key, size, offset, client_id=None):
         for row in page["items"]:
             if type(row.get("id")) is not int or row["id"] != key:
                 continue
-            if client_id is not None and (type(row.get("client_id")) is not int or row["client_id"] != client_id):
-                break
             detail = api.first(await client.get(f"{path}/{key}"))
             if type(detail.get("id")) is not int or detail["id"] != key or not _active(detail):
-                break
-            if client_id is not None and (type(detail.get("client_id")) is not int or detail["client_id"] != client_id):
                 break
             return {
                 k: detail[k]
@@ -82,16 +74,6 @@ def register(mcp: FastMCP, settings: Settings) -> None:
     )
     async def halopsa_asset_types_get(id: Id, limit: Size = 20, offset: Offset = None) -> str:
         return await _get(settings, "/AssetType", "assettypes", id, limit, offset)
-
-    @mcp.tool(
-        name="halopsa_sites_get",
-        description="Read a visible Site summary matching the selected list page.",
-        annotations=READ,
-        structured_output=False,
-        meta={"category": "sites", "tags": ["summary"], "requiresExplicitGrant": False},
-    )
-    async def halopsa_sites_get(id: Id, client_id: Id, limit: Size = 20, offset: Offset = None) -> str:
-        return await _get(settings, "/Site", "sites", id, limit, offset, client_id)
 
     @mcp.tool(
         name="halopsa_ticket_types_get",

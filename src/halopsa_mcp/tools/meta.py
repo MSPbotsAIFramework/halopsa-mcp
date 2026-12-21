@@ -76,7 +76,7 @@ DOMAINS: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
     "sites": (
         "Site management - list sites, optionally scoped to one client",
-        ("halopsa_sites_list", "halopsa_sites_get"),
+        ("halopsa_sites_list",),
     ),
 }
 

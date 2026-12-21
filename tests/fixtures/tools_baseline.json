@@ -1023,31 +1023,6 @@
   }
  },
  {
-  "name": "halopsa_sites_get",
-  "description": "Read a visible Site summary matching the selected list page.",
-  "inputSchema": {
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "integer"
-    },
-    "client_id": {
-     "type": "integer"
-    },
-    "limit": {
-     "type": "integer"
-    },
-    "offset": {
-     "type": "integer"
-    }
-   },
-   "required": [
-    "id",
-    "client_id"
-   ]
-  }
- },
- {
   "name": "halopsa_ticket_types_get",
   "description": "Read a visible TicketType summary matching the selected list page.",
   "inputSchema": {
