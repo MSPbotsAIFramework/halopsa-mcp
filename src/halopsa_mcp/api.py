@@ -15,6 +15,7 @@ A token is fetched once per tool call and never kept beyond it.
 
 import asyncio
 import email.utils
+import json
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -188,6 +189,11 @@ class HaloClient:
         *,
         params: dict[str, Any] | None = None,
         body: Any = None,
+        idempotent: bool | None = None,
+        extra_headers: dict[str, str] | None = None,
+        form: dict[str, Any] | None = None,
+        multipart: dict[str, Any] | None = None,
+        content: str | None = None,
     ) -> Any:
         token = await self.token()
         clean = {k: _param(v) for k, v in (params or {}).items() if v is not None and v != ""}
@@ -195,9 +201,9 @@ class HaloClient:
             method,
             f"{self.endpoints.api_url}{path}",
             params=clean,
-            json=body,
-            headers={"Authorization": f"Bearer {token}"},
-            idempotent=method in ("GET", "HEAD"),
+            **self._payload(body, form, multipart, content),
+            headers={**(extra_headers or {}), "Authorization": f"Bearer {token}"},
+            idempotent=(method in ("GET", "HEAD")) if idempotent is None else idempotent,
         )
         if response.status_code >= 400:
             raise _status_to_error(response.status_code, error_detail(response))
@@ -207,6 +213,16 @@ class HaloClient:
             return response.json()
         except ValueError as exc:
             raise ApiError("upstream_error", "HaloPSA returned a response that is not JSON.", True) from exc
+
+    @staticmethod
+    def _payload(body: Any, form: Any, multipart: Any, content: Any) -> dict[str, Any]:
+        if form is not None:
+            return {"data": {k: _param(v) for k, v in form.items()}}
+        if multipart is not None:  # text-only multipart/form-data fields
+            return {"files": {k: (None, v if isinstance(v, str) else json.dumps(v)) for k, v in multipart.items()}}
+        if content is not None:
+            return {"content": content}
+        return {"json": body}
 
     async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
         return await self.request("GET", path, params=params)

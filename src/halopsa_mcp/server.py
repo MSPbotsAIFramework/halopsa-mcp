@@ -27,7 +27,7 @@ INSTRUCTIONS = (
 )
 
 
-def create_mcp(settings: Settings) -> EnvelopeFastMCP:
+def create_mcp(settings: Settings, check_grant=None) -> EnvelopeFastMCP:
     mcp = EnvelopeFastMCP(
         name="halopsa-mcp",
         instructions=INSTRUCTIONS,
@@ -39,6 +39,11 @@ def create_mcp(settings: Settings) -> EnvelopeFastMCP:
     )
     for module in (meta, tickets, clients, assets, agents, invoices, lookups, users, sites, visible):
         module.register(mcp, settings)
+    # Spec-generated tools: every one is off unless the grant gate (check_grant) is supplied.
+    from .generated_client import make_client_factory
+    from .tools import generated
+
+    generated.register(mcp, make_client_factory(settings), check_grant=check_grant)
     return mcp
 
 
