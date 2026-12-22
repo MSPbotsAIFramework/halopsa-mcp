@@ -1,6 +1,9 @@
 # Copyright 2026 MSPbots.ai
 # SPDX-License-Identifier: Apache-2.0
 """Generated tools shipped switched off, over HTTP as a gateway or the Context Engine calls this server."""
+import json
+from pathlib import Path
+
 import httpx
 import pytest
 from starlette.testclient import TestClient
@@ -17,6 +20,8 @@ CREDS = {
     "X-Halo-Tenant": "example",
     "Accept": "application/json, text/event-stream",
 }
+# tools/list of the server as committed before the switch (4117822, generated tools not registered), captured from that source
+BEFORE = json.loads((Path(__file__).parent / "fixtures" / "tools_list_before_explicit.json").read_text())
 READS = {op["name"] for op in OPS if op["cls"] == "read"}
 
 
@@ -49,19 +54,12 @@ def rpc(monkeypatch):
         yield _rpc_client(app, sent)
 
 
-@pytest.fixture
-def before(monkeypatch):
-    """The tool list of the server as it was before the switch: no check_grant, so no generated tool at all."""
-    with TestClient(create_app(Settings(max_retries=0, call_budget_seconds=10))) as app:
-        yield _rpc_client(app, [])
-
-
 def tools(result):
     return {t["name"]: t for t in result["tools"]}
 
 
-def test_listed_only_with_the_header(rpc, before):
-    original = tools(before("tools/list"))
+def test_listed_only_with_the_header(rpc):
+    original = {t["name"]: t for t in BEFORE}
     plain = tools(rpc("tools/list"))
     assert plain == original  # without the header the list is exactly what it was
     after = tools(rpc("tools/list", headers=OPEN))
