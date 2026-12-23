@@ -31,6 +31,9 @@ MAX_BACKOFF = 20.0
 USER_AGENT = "mspbots-halopsa-mcp/1.0"
 
 
+_FILE_TYPES = ("application/pdf", "image/", "application/zip", "application/vnd.", "text/csv")
+
+
 @dataclass
 class ApiError(Exception):
     code: str
@@ -298,7 +301,8 @@ class HaloClient:
             parsed = response.json()
         except ValueError as exc:
             ctype = (response.headers.get("content-type") or "").lower()
-            if raw and (read or not ctype.startswith("text/")):  # a text answer to a change confirms nothing
+            # a change counts as answered with a file only when the type clearly says so
+            if raw and (read or ctype.startswith(_FILE_TYPES)):
                 return {"content_type": response.headers.get("content-type"), "size_bytes": len(response.content),
                         "note": "HaloPSA returned a file; this tool does not return file content."}
             if not read:

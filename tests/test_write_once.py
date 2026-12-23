@@ -101,3 +101,21 @@ async def test_null_200_and_text_file_write_are_unknown(upstream):
                  httpx.Response(200, text="<html>", headers=HTML)):
         err = await failure(upstream(resp), "POST", "/Attachment", raw=True, body={"a": 1})
         assert "may already have been carried out" in str(err) and err.retryable is False
+
+
+@pytest.mark.parametrize("write", WRITES)
+@pytest.mark.parametrize("headers", [{}, {"content-type": "application/octet-stream"}, {"content-type": "text/plain"}])
+@pytest.mark.parametrize("path", ["/Attachment/1", "/Report/print", "/Report/createpdf", "/Invoice/PDF/1"])
+async def test_write_to_file_path_with_unclear_answer_is_unknown(upstream, write, headers, path):
+    error = await failure(
+        upstream(httpx.Response(200, content=b"garbage", headers=headers)), write, path=path, body={"a": 1}, raw=True
+    )
+    assert len(upstream.seen) == 1
+    assert error.retryable is False and "may already have been carried out" in error.message
+
+
+async def test_write_to_file_path_answered_with_a_pdf_is_a_success(upstream):
+    client = upstream(httpx.Response(200, content=b"%PDF-1", headers={"content-type": "application/pdf"}))
+    async with client:
+        result = await client.request("POST", "/Report/print", body={"a": 1}, raw=True)
+    assert result["size_bytes"] == 6
