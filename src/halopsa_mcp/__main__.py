@@ -7,7 +7,6 @@ import sys
 
 from .config import get_settings
 from .server import create_app, create_mcp
-from .tools import explicit
 
 
 def main() -> None:
@@ -16,12 +15,12 @@ def main() -> None:
     if settings.mcp_transport == "stdio":
         # Local debugging only: there are no request headers on stdio, so tools
         # report not_configured.
-        create_mcp(settings, check_grant=explicit.opened).run(transport="stdio")
+        create_mcp(settings).run(transport="stdio")
         return
 
     import uvicorn
 
-    uvicorn.run(create_app(settings, check_grant=explicit.opened), host=settings.mcp_http_host, port=settings.mcp_http_port)
+    uvicorn.run(create_app(settings), host=settings.mcp_http_host, port=settings.mcp_http_port)
 
 
 if __name__ == "__main__":
