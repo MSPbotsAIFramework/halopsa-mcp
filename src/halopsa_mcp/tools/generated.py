@@ -7,6 +7,7 @@ Write and high_risk tools additionally need confirm=true. Responses are trimmed.
 """
 import inspect
 import json
+import re
 from typing import Annotated, Any, Literal
 from urllib.parse import quote, unquote
 
@@ -15,12 +16,19 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from . import explicit
-from .generated_ops import OPS
 from . import generated_ops as _gops
+from .generated_ops import OPS
 
 # optional vendor-wide extra parameter on every tool, e.g. {"name": "organization_id", "kwarg": "organization_id", "desc": "..."};
 # passed to client.request(<kwarg>=value) when set.
 EXTRA_PARAM = getattr(_gops, "EXTRA_PARAM", None)
+# optional: response keys never returned (exact names, and a pattern that also covers the value of a {name, value} pair,
+# the way custom fields come back), and the tools no live account has called yet (True for all, or a set of names)
+DROP_FIELDS = frozenset(k.lower() for k in getattr(_gops, "DROP_FIELDS", ()))
+DROP_PATTERN = re.compile(getattr(_gops, "DROP_PATTERN", None) or r"(?!)", re.IGNORECASE)
+_PAIR_NAMES = ("name", "label", "fieldname", "field_name")
+_PAIR_VALUES = frozenset(("value", "display", "old_value", "new_value"))
+UNTESTED = getattr(_gops, "UNTESTED", False)
 
 # Classes that are registered at all. The header that opens gated tools can be set by any caller (explicit.py), so it is
 # no protection for tools that change data or return secrets: those stay out until something stronger decides (T-725).
@@ -40,10 +48,15 @@ def error_envelope(code: str, message: str, retryable: bool = False, status: int
 
 
 def slim(o: Any, depth: int = 0) -> Any:
-    """Drop empty values, cap long strings and lists so responses stay small."""
+    """Drop DROP_FIELDS and empty values, cap long strings and lists so responses stay small."""
     if isinstance(o, dict):
         out = {}
+        hide = any(str(k).lower() in _PAIR_NAMES and isinstance(v, str) and DROP_PATTERN.search(re.sub(r"[\s-]+", "_", v.strip()))
+                   for k, v in o.items())
         for k, v in o.items():
+            key = str(k).lower()
+            if key in DROP_FIELDS or DROP_PATTERN.search(key) or (hide and key in _PAIR_VALUES):
+                continue
             v = slim(v, depth + 1)
             if v is None or v == "" or v == [] or v == {}:
                 continue
@@ -221,7 +234,9 @@ def _build_fn(op, client_factory, check_grant, guard=None):
                 msg = "Could not confirm the change. Verify before retrying."
             return error_envelope(code, msg, (not is_write) and (st in (0, 429) or st >= 500), st)
         if data is None:
-            return json.dumps({"ok": True})
+            if is_write:
+                return json.dumps({"ok": True})
+            return json.dumps({"empty": True, "note": "The vendor answered without any content."})
         return render(data)
 
     fn.__signature__ = inspect.Signature(sig, return_annotation=str)
@@ -254,6 +269,8 @@ def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None, 
         meta = {"category": "generated", "tags": ["generated", op["cls"]], "requiresExplicitGrant": gated}
         note = {"read": "", "restricted_read": " [sensitive data]", "write": " [write: needs confirm=true]",
                 "high_risk": " [high risk: needs confirm=true]"}[op["cls"]]
+        if UNTESTED is True or (UNTESTED and op["name"] in UNTESTED):
+            note += " [not yet tested with a live account]"
         _add_tool(
             mcp,
             _build_fn(op, client_factory, check_grant, guard),
