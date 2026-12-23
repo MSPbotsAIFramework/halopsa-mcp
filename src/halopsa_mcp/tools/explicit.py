@@ -13,7 +13,6 @@ Limits:
 - A hand-written tool that is gated must also leave the lists the server gives in its own text, such as navigation.
 - The handlers belong to the low-level `mcp` server, so keep it locked and rerun test_explicit.py on upgrade.
 """
-
 from mcp import types
 from mcp.server.lowlevel.server import request_ctx
 
