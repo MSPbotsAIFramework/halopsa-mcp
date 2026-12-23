@@ -121,7 +121,8 @@ def _ptype(p):
 def _build_fn(op, client_factory, check_grant, guard=None):
     gated = True  # every generated tool is off by default (lead supplement 2026-12-22 11:45), reads included
     confirm_needed = op["cls"] in ("write", "high_risk")
-    is_write = confirm_needed or op["method"] != "GET"  # writes (incl. GET-typed writes) are never marked retryable
+    # writes (incl. GET-typed writes) are never marked retryable; a read may use POST (a query with a JSON body)
+    is_write = confirm_needed or (op["method"] != "GET" and op["cls"] not in ("read", "restricted_read"))
     sig = []
     for p in op["params"]:
         desc = p["desc"] or p["wire"]
@@ -232,7 +233,9 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             msg = str(exc)
             if is_write:
                 msg = "Could not confirm the change. Verify before retrying."
-            return error_envelope(code, msg, (not is_write) and (st in (0, 429) or st >= 500), st)
+            again = getattr(exc, "retryable", None)  # the client knows a refusal sent as a 500 from an outage
+            again = again if isinstance(again, bool) else st in (0, 429) or st >= 500
+            return error_envelope(code, msg, again and not is_write, st)
         if data is None:
             if is_write:
                 return json.dumps({"ok": True})
