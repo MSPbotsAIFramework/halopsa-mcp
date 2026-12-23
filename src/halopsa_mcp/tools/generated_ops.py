@@ -15,7 +15,7 @@ DROP_PATTERN = (
     # urls, links, uris, free-form bodies, logs, sql
     r"|url$|(?<!usetech)(?<!auto_)(?<!existing_)(?<!send)link$|links$|href|uri$|^uri|secure_link|external_link|^published_id$|report_access|request_?body|^automation_params$|^command$|^(sql_)?script$|^connection_string$|^trace$|(^|_)log$|payload|(request|response)_headers?|authentication_header|sql_(string|server|database|user)|filter_sql"
     # personal e-mail, phone, user name, street and mail addresses
-    r"|^(?!_|.*(send(?!er)|welcome|preview|dont|never|hide|clear|confirm|schedule|populate|update_|has_)).*(email|emails|mail)$|email_?list|email_?addr|emailaddress|^email\d|^email_?(to|cc|bcc|from)|^newaction_email|phone|^mobile(_?number)?\d?(_?int)?$|mobilenumber|telephone|whatsapp_?number|azure_?upn|extn$|^tel_number$|^fax(int)?$|username$|^login$|^(main_|billing_|delivery_|site_|shipping_)?address\d?$|^from_?address|^ccaddress|^addressfrom$|mailbox_(from_)?address"
+    r"|^(?!_|.*(send(?!er)|welcome|preview|dont|never|hide|clear|confirm|schedule|populate|update_|has_)).*(email|emails|mail)$|email_?list|email_?addr|emailaddress|^(user_)?email\d|^email_?(to|cc|bcc|from)|^newaction_email|phone|^mobile(_?number)?\d?(_?int)?$|mobilenumber|telephone|whatsapp_?number|azure_?upn|extn$|^tel_number$|^fax(int)?$|username$|^login$|^(main_|billing_|delivery_|site_|shipping_)?address\d?$|^from_?address|^ccaddress|^addressfrom$|mailbox_(from_)?address"
     # record counts (not the pagination ones)
     r"|_count$|_count_open$|^(ok|failed|logon|unsub|upvote|reassign|consumed|userdevicerole)count$"
     r"))"

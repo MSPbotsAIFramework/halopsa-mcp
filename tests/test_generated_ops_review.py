@@ -95,6 +95,7 @@ def test_descriptions():
 
 
 DROPPED = [
+    "user_email2", "user_email3",
     "password", "api_key", "chargerate", "defaultrate", "hourlyrate", "costprice", "item_cost", "unit_price", "margin",
     "profit", "total_profit", "revenue", "projectmoneybudget", "contract_value", "contractvaluecurrent", "salary",
     "customfields", "ticket_customfields", "gocardless_customfields", "custom_fields",
