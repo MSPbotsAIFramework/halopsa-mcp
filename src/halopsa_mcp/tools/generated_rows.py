@@ -43,13 +43,30 @@ def _held(key: Any) -> bool:
     return low in g.DROP_FIELDS or bool(g.DROP_PATTERN.search(low))
 
 
+def _keep_fx(o: Any) -> Any:
+    """Rename the ``rate`` of CurrencyHistory rows ({id, cid, enddate, rate}) to ``exchange_rate``, which slim keeps.
+
+    Other ``rate`` fields (charge, expense, budget rates) stay dropped.
+    """
+    if isinstance(o, list):
+        return [_keep_fx(x) for x in o]
+    if isinstance(o, dict):
+        out = {k: _keep_fx(v) for k, v in o.items()}
+        if "rate" in out and "cid" in out and "enddate" in out and "exchange_rate" not in out:
+            out["exchange_rate"] = out.pop("rate")
+        return out
+    return o
+
+
 def shape(op: dict[str, Any], kw: dict[str, Any], data: Any) -> str | None:
     """The answer of a list tool with the way to the next page; ``None`` leaves it to the default."""
+    if "/Currency" in op["path"]:
+        data = _keep_fx(data)
     names = {p["py"] for p in op["params"]}
     local = any(p["py"] == "offset" and p.get("local") for p in op["params"])
     upstream = "page_size" in names
     if not (local or upstream):
-        return None
+        return g.render(data) if "/Currency" in op["path"] else None
     if isinstance(data, list):
         key, rows, other = None, data, {}
     elif isinstance(data, dict):

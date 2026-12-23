@@ -1,4 +1,5 @@
 """Data-level checks of generated_ops.py: classes, removed parameters, local paging, descriptions, DROP_PATTERN."""
+import json
 import re
 from collections import Counter
 
@@ -152,3 +153,14 @@ def test_old_pattern_still_applies():
 
 def test_all_reads_marked_untested():
     assert G.UNTESTED is True
+
+
+def test_currency_history_rate_kept_other_rates_dropped():
+    from halopsa_mcp.tools import generated_rows
+
+    op = {"path": "/Currency/{id}", "params": []}
+    data = {"id": 1, "history": [{"id": 1, "cid": 2, "enddate": "2025-01-01", "rate": 1.25}], "charge": {"id": 3, "rate": 50}}
+    out = json.loads(generated_rows.shape(op, {}, data))
+    assert out["history"] == [{"id": 1, "cid": 2, "enddate": "2025-01-01", "exchange_rate": 1.25}]
+    assert out["charge"] == {"id": 3}
+    assert "rate" not in slim({"id": 3, "cid": 2, "enddate": "x", "rate": 1})
