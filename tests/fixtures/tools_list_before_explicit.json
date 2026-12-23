@@ -1,991 +1,6 @@
 [
  {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Get technician details by HaloPSA agent ID",
-  "inputSchema": {
-   "properties": {
-    "halo_agent_id": {
-     "description": "ID of an agent in HaloPSA, as returned by halopsa_agents_list. Not an agent ID from the calling platform.",
-     "title": "Halo Agent Id",
-     "type": "integer"
-    }
-   },
-   "required": [
-    "halo_agent_id"
-   ],
-   "title": "halopsa_agents_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_agents_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List technicians",
-  "inputSchema": {
-   "properties": {
-    "inactive": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Include inactive",
-     "title": "Inactive"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum number of results (default: 50, max 200).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "team_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only agents in this team (halopsa_teams_list).",
-     "title": "Team Id"
-    }
-   },
-   "title": "halopsa_agents_listArguments",
-   "type": "object"
-  },
-  "name": "halopsa_agents_list"
- },
- {
-  "_meta": {
-   "category": "asset_types",
-   "requiresExplicitGrant": false,
-   "tags": [
-    "summary"
-   ]
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Read a visible AssetType summary matching the selected list page.",
-  "inputSchema": {
-   "properties": {
-    "id": {
-     "description": "Numeric ID from the list.",
-     "maximum": 2147483647,
-     "minimum": 1,
-     "title": "Id",
-     "type": "integer"
-    },
-    "limit": {
-     "default": 20,
-     "description": "Rows on the source page.",
-     "maximum": 50,
-     "minimum": 1,
-     "title": "Limit",
-     "type": "integer"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    }
-   },
-   "required": [
-    "id"
-   ],
-   "title": "halopsa_asset_types_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_asset_types_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Get asset details by ID",
-  "inputSchema": {
-   "properties": {
-    "asset_id": {
-     "title": "Asset Id",
-     "type": "integer"
-    }
-   },
-   "required": [
-    "asset_id"
-   ],
-   "title": "halopsa_assets_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_assets_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List configuration items with optional filters",
-  "inputSchema": {
-   "properties": {
-    "assettype_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Assettype Id"
-    },
-    "client_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Client Id"
-    },
-    "inactive": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Include inactive",
-     "title": "Inactive"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum number of results (default: 50, max 200).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "site_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Site Id"
-    }
-   },
-   "title": "halopsa_assets_listArguments",
-   "type": "object"
-  },
-  "name": "halopsa_assets_list"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List asset types",
-  "inputSchema": {
-   "properties": {
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum number of results (default: 100, max 200).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    }
-   },
-   "title": "halopsa_assets_list_typesArguments",
-   "type": "object"
-  },
-  "name": "halopsa_assets_list_types"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Search assets by inventory number and key fields",
-  "inputSchema": {
-   "properties": {
-    "client_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Client Id"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum number of results (default: 25, max 200).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "query": {
-     "title": "Query",
-     "type": "string"
-    }
-   },
-   "required": [
-    "query"
-   ],
-   "title": "halopsa_assets_searchArguments",
-   "type": "object"
-  },
-  "name": "halopsa_assets_search"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List a ticket's field-change history from HaloPSA's audit log (read-only): for each change the date, the field key (value), the old value (from), the new value (to) and the HaloPSA agent_id. Use it for changes that have no action row, such as ticket type or category",
-  "inputSchema": {
-   "properties": {
-    "full_response": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
-     "title": "Full Response"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Rows per page (default 100, max 200).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "ticket_id": {
-     "title": "Ticket Id",
-     "type": "integer"
-    }
-   },
-   "required": [
-    "ticket_id"
-   ],
-   "title": "halopsa_audit_listArguments",
-   "type": "object"
-  },
-  "name": "halopsa_audit_list"
- },
- {
-  "_meta": {
-   "category": "categories",
-   "requiresExplicitGrant": false,
-   "tags": [
-    "summary"
-   ]
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Read a visible Category summary matching the selected list page.",
-  "inputSchema": {
-   "properties": {
-    "id": {
-     "description": "Numeric ID from the list.",
-     "maximum": 2147483647,
-     "minimum": 1,
-     "title": "Id",
-     "type": "integer"
-    },
-    "limit": {
-     "default": 20,
-     "description": "Rows on the source page.",
-     "maximum": 50,
-     "minimum": 1,
-     "title": "Limit",
-     "type": "integer"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    }
-   },
-   "required": [
-    "id"
-   ],
-   "title": "halopsa_categories_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_categories_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": false,
-   "openWorldHint": true,
-   "readOnlyHint": false
-  },
-  "description": "Create company",
-  "inputSchema": {
-   "properties": {
-    "contact_name": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Name of the main contact that holds email (default \"Main Contact\").",
-     "title": "Contact Name"
-    },
-    "email": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Email of the client's main contact; HaloPSA has no company-level email.",
-     "title": "Email"
-    },
-    "name": {
-     "title": "Name",
-     "type": "string"
-    },
-    "notes": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Notes"
-    },
-    "phonenumber": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Main phone number; HaloPSA keeps it on the client's main site.",
-     "title": "Phonenumber"
-    },
-    "website": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Website"
-    }
-   },
-   "required": [
-    "name"
-   ],
-   "title": "halopsa_clients_createArguments",
-   "type": "object"
-  },
-  "name": "halopsa_clients_create"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Get company details by ID",
-  "inputSchema": {
-   "properties": {
-    "client_id": {
-     "title": "Client Id",
-     "type": "integer"
-    }
-   },
-   "required": [
-    "client_id"
-   ],
-   "title": "halopsa_clients_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_clients_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List companies",
-  "inputSchema": {
-   "properties": {
-    "inactive": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Include inactive",
-     "title": "Inactive"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum number of results (default: 50, max 200).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "search": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Text to match in the company name.",
-     "title": "Search"
-    }
-   },
-   "title": "halopsa_clients_listArguments",
-   "type": "object"
-  },
-  "name": "halopsa_clients_list"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Search companies by name",
-  "inputSchema": {
-   "properties": {
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum number of results (default: 25, max 200).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "query": {
-     "title": "Query",
-     "type": "string"
-    }
-   },
-   "required": [
-    "query"
-   ],
-   "title": "halopsa_clients_searchArguments",
-   "type": "object"
-  },
-  "name": "halopsa_clients_search"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Get invoice details by ID",
-  "inputSchema": {
-   "properties": {
-    "invoice_id": {
-     "title": "Invoice Id",
-     "type": "integer"
-    }
-   },
-   "required": [
-    "invoice_id"
-   ],
-   "title": "halopsa_invoices_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_invoices_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List invoices with optional filters by client, status, or date range",
-  "inputSchema": {
-   "properties": {
-    "client_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Client Id"
-    },
-    "invoice_date_end": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "YYYY-MM-DD",
-     "title": "Invoice Date End"
-    },
-    "invoice_date_start": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "YYYY-MM-DD",
-     "title": "Invoice Date Start"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum number of results (default: 50, max 200).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "paid": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only invoices that are (true) or are not (false) paid.",
-     "title": "Paid"
-    },
-    "sent": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only invoices that were (true) or were not (false) sent.",
-     "title": "Sent"
-    },
-    "status": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Invoice state: 'posted' or 'notposted'. Other values are rejected.",
-     "title": "Status"
-    }
-   },
-   "title": "halopsa_invoices_listArguments",
-   "type": "object"
-  },
-  "name": "halopsa_invoices_list"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Read HaloPSA's reference tables (ticket statuses, priorities, ticket types and the four categorisation trees, Category 1-4) so ids and category values come from the live tenant instead of being hardcoded. Returns every requested table in one call. Use it before halopsa_tickets_create or halopsa_tickets_update to resolve a name to the id or string those tools expect.",
-  "inputSchema": {
-   "properties": {
-    "category_type_id": {
-     "anyOf": [
-      {
-       "enum": [
-        1,
-        2,
-        3,
-        4
-       ],
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Restrict categories to one of Halo's four categorisation trees: 1 = Category 1, 2 = Category 2, 3 = Category 3, 4 = Category 4. Omit to read all four; every row carries its own type_id either way.",
-     "title": "Category Type Id"
-    },
-    "full_response": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Return rows exactly as HaloPSA sends them instead of the identifying fields.",
-     "title": "Full Response"
-    },
-    "include_inactive": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Include inactive/hidden rows. Off by default.",
-     "title": "Include Inactive"
-    },
-    "kinds": {
-     "anyOf": [
-      {
-       "items": {
-        "enum": [
-         "statuses",
-         "priorities",
-         "ticket_types",
-         "categories"
-        ],
-        "type": "string"
-       },
-       "type": "array"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Which reference tables to read. Defaults to all four. Ask for only what you need; categories is by far the largest.",
-     "title": "Kinds"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum rows per kind (default: 200, max 200). Narrow with category_type_id or tickettype_id rather than raising this.",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Row position to start from in each requested table (0-based). Pass a table's next_offset, asking for that one kind.",
-     "title": "Offset"
-    },
-    "tickettype_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Ask Halo to restrict statuses and categories to those valid for this ticket type. Whether it narrows the list depends on how the tenant configured those restrictions.",
-     "title": "Tickettype Id"
-    }
-   },
-   "title": "halopsa_lookups_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_lookups_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": false,
-   "readOnlyHint": true
-  },
+  "name": "halopsa_navigate",
   "description": "Discover available HaloPSA tools by domain. Returns tool names and descriptions for the selected domain. All tools are callable at any time; this is a help/discovery aid, not a prerequisite.",
   "inputSchema": {
    "properties": {
@@ -1011,40 +26,46 @@
    "title": "halopsa_navigateArguments",
    "type": "object"
   },
-  "name": "halopsa_navigate"
- },
- {
   "annotations": {
+   "readOnlyHint": true,
    "destructiveHint": false,
    "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Find who owns a phone number: contacts (any phone field), and the clients and sites whose own phone matches. At most 3 HaloPSA requests; active and inactive records.",
+   "openWorldHint": false
+  }
+ },
+ {
+  "name": "halopsa_status",
+  "description": "Show credentials status and available domains: which HaloPSA headers were sent, the instance URL in use, and whether a token could be obtained.",
   "inputSchema": {
-   "properties": {
-    "phone": {
-     "description": "Phone number in any format; only the digits are used.",
-     "title": "Phone",
-     "type": "string"
-    }
-   },
-   "required": [
-    "phone"
-   ],
-   "title": "halopsa_phone_searchArguments",
+   "properties": {},
+   "title": "halopsa_statusArguments",
    "type": "object"
   },
-  "name": "halopsa_phone_search"
- },
- {
   "annotations": {
+   "readOnlyHint": true,
    "destructiveHint": false,
    "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_test_connection",
+  "description": "Check that the HaloPSA credentials work: gets a fresh token and makes one read call. Returns connected=true, or an error (unauthorized when HaloPSA rejects the client ID / secret, e.g. a disabled or deleted application).",
+  "inputSchema": {
+   "properties": {},
+   "title": "halopsa_test_connectionArguments",
+   "type": "object"
   },
-  "description": "List sites with phone numbers (phone_fields), client and country",
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_tickets_list",
+  "description": "List tickets with optional filters by client, status, agent, open/closed state, or date occurred range",
   "inputSchema": {
    "properties": {
     "client_id": {
@@ -1057,10 +78,9 @@
       }
      ],
      "default": null,
-     "description": "Scope to one client's sites",
      "title": "Client Id"
     },
-    "limit": {
+    "status_id": {
      "anyOf": [
       {
        "type": "integer"
@@ -1070,188 +90,9 @@
       }
      ],
      "default": null,
-     "description": "Maximum number of results (default: 50, max 200).",
-     "title": "Limit"
+     "title": "Status Id"
     },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    }
-   },
-   "title": "halopsa_sites_listArguments",
-   "type": "object"
-  },
-  "name": "halopsa_sites_list"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Get an SLA's details by ID, including its priority list (id, name, response time, fix time, colour). Use it to resolve a priority name to the id halopsa_tickets_create/_update expect.",
-  "inputSchema": {
-   "properties": {
-    "sla_id": {
-     "title": "Sla Id",
-     "type": "integer"
-    }
-   },
-   "required": [
-    "sla_id"
-   ],
-   "title": "halopsa_sla_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_sla_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Show credentials status and available domains: which HaloPSA headers were sent, the instance URL in use, and whether a token could be obtained.",
-  "inputSchema": {
-   "properties": {},
-   "title": "halopsa_statusArguments",
-   "type": "object"
-  },
-  "name": "halopsa_status"
- },
- {
-  "_meta": {
-   "category": "statuses",
-   "requiresExplicitGrant": false,
-   "tags": [
-    "summary"
-   ]
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Read a visible Status summary matching the selected list page.",
-  "inputSchema": {
-   "properties": {
-    "id": {
-     "description": "Numeric ID from the list.",
-     "maximum": 2147483647,
-     "minimum": 1,
-     "title": "Id",
-     "type": "integer"
-    },
-    "limit": {
-     "default": 20,
-     "description": "Rows on the source page.",
-     "maximum": 50,
-     "minimum": 1,
-     "title": "Limit",
-     "type": "integer"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    }
-   },
-   "required": [
-    "id"
-   ],
-   "title": "halopsa_statuses_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_statuses_get"
- },
- {
-  "_meta": {
-   "category": "teams",
-   "requiresExplicitGrant": false,
-   "tags": [
-    "summary"
-   ]
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Read a visible Team summary matching the selected list page.",
-  "inputSchema": {
-   "properties": {
-    "id": {
-     "description": "Numeric ID from the list.",
-     "maximum": 2147483647,
-     "minimum": 1,
-     "title": "Id",
-     "type": "integer"
-    },
-    "limit": {
-     "default": 20,
-     "description": "Rows on the source page.",
-     "maximum": 50,
-     "minimum": 1,
-     "title": "Limit",
-     "type": "integer"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    }
-   },
-   "required": [
-    "id"
-   ],
-   "title": "halopsa_teams_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_teams_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List teams",
-  "inputSchema": {
-   "properties": {
-    "limit": {
+    "halo_agent_id": {
      "anyOf": [
       {
        "type": "integer"
@@ -1261,110 +102,10 @@
       }
      ],
      "default": null,
-     "description": "Maximum number of results (default: 50, max 200).",
-     "title": "Limit"
+     "description": "ID of an agent in HaloPSA, as returned by halopsa_agents_list. Not an agent ID from the calling platform.",
+     "title": "Halo Agent Id"
     },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    }
-   },
-   "title": "halopsa_teams_listArguments",
-   "type": "object"
-  },
-  "name": "halopsa_teams_list"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Check that the HaloPSA credentials work: gets a fresh token and makes one read call. Returns connected=true, or an error (unauthorized when HaloPSA rejects the client ID / secret, e.g. a disabled or deleted application).",
-  "inputSchema": {
-   "properties": {},
-   "title": "halopsa_test_connectionArguments",
-   "type": "object"
-  },
-  "name": "halopsa_test_connection"
- },
- {
-  "_meta": {
-   "category": "ticket_types",
-   "requiresExplicitGrant": false,
-   "tags": [
-    "summary"
-   ]
-  },
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Read a visible TicketType summary matching the selected list page.",
-  "inputSchema": {
-   "properties": {
-    "id": {
-     "description": "Numeric ID from the list.",
-     "maximum": 2147483647,
-     "minimum": 1,
-     "title": "Id",
-     "type": "integer"
-    },
-    "limit": {
-     "default": 20,
-     "description": "Rows on the source page.",
-     "maximum": 50,
-     "minimum": 1,
-     "title": "Limit",
-     "type": "integer"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    }
-   },
-   "required": [
-    "id"
-   ],
-   "title": "halopsa_ticket_types_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_ticket_types_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": false,
-   "openWorldHint": true,
-   "readOnlyHint": false
-  },
-  "description": "Add note to ticket, optionally logging time spent. Give time in minutes (time_taken_minutes or timetaken); it is saved in HaloPSA as decimal hours, so the returned timetaken is hours (30 minutes -> 0.5) and time_taken_minutes echoes the minutes.",
-  "inputSchema": {
-   "properties": {
-    "hidden_from_user": {
+    "open_only": {
      "anyOf": [
       {
        "type": "boolean"
@@ -1374,13 +115,21 @@
       }
      ],
      "default": null,
-     "title": "Hidden From User"
+     "title": "Open Only"
     },
-    "note": {
-     "title": "Note",
-     "type": "string"
+    "closed_only": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Closed Only"
     },
-    "outcome": {
+    "dateoccurred_start": {
      "anyOf": [
       {
        "type": "string"
@@ -1390,136 +139,254 @@
       }
      ],
      "default": null,
-     "description": "Action outcome label (default: Note).",
-     "title": "Outcome"
+     "description": "ISO-8601 start date for tickets (e.g. 2026-04-06T00:00:00Z)",
+     "title": "Dateoccurred Start"
     },
-    "ticket_id": {
-     "title": "Ticket Id",
-     "type": "integer"
-    },
-    "time_taken_minutes": {
+    "dateoccurred_end": {
      "anyOf": [
       {
-       "type": "number"
+       "type": "string"
       },
       {
        "type": "null"
       }
      ],
      "default": null,
-     "description": "Time spent in minutes (e.g. 90 for 1.5 hours). Converted to HaloPSA hours.",
-     "title": "Time Taken Minutes"
+     "description": "ISO-8601 end date for tickets",
+     "title": "Dateoccurred End"
     },
-    "timetaken": {
+    "limit": {
      "anyOf": [
       {
-       "type": "number"
+       "type": "integer"
       },
       {
        "type": "null"
       }
      ],
      "default": null,
-     "description": "Time spent in MINUTES (e.g. 15), not hours. Same as time_taken_minutes; pass one.",
-     "title": "Timetaken"
+     "description": "Maximum number of results (default: 50, max 100).",
+     "title": "Limit"
+    },
+    "page_no": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Page number (1-indexed). Prefer offset / next_offset, which never skip.",
+     "title": "Page No"
+    },
+    "team_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only tickets assigned to this team (halopsa_teams_list).",
+     "title": "Team Id"
+    },
+    "search": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Free-text search across tickets.",
+     "title": "Search"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
     }
    },
-   "required": [
-    "ticket_id",
-    "note"
-   ],
-   "title": "halopsa_tickets_add_actionArguments",
+   "title": "halopsa_tickets_listArguments",
    "type": "object"
   },
-  "name": "halopsa_tickets_add_action"
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
  },
  {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": false,
-   "openWorldHint": true,
-   "readOnlyHint": false
-  },
-  "description": "Attach a file (e.g. a CSV or HTML report) to a ticket. content is base64, or plain text with content_encoding \"text\". Max 10 MB after decoding. With note, a note action is added too and the file is attached to it. Hidden from the end user unless hidden_from_user is false. Returns the attachment id (and action_id), not the content.",
+  "name": "halopsa_tickets_get",
+  "description": "Get ticket details by ID",
   "inputSchema": {
    "properties": {
-    "content": {
-     "description": "File content: base64 (default), or the text itself with content_encoding \"text\".",
-     "title": "Content",
-     "type": "string"
-    },
-    "content_encoding": {
-     "default": "base64",
-     "description": "\"base64\" (default) or \"text\" (UTF-8 text such as CSV or HTML, sent as is).",
-     "enum": [
-      "base64",
-      "text"
-     ],
-     "title": "Content Encoding",
-     "type": "string"
-    },
-    "content_type": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "MIME type, e.g. text/csv. Inferred from the file extension if omitted.",
-     "title": "Content Type"
-    },
-    "filename": {
-     "description": "File name with extension, e.g. \"weekly-report.csv\".",
-     "title": "Filename",
-     "type": "string"
-    },
-    "hidden_from_user": {
-     "default": true,
-     "description": "Hide the file (and note) from the end user. Default true.",
-     "title": "Hidden From User",
-     "type": "boolean"
-    },
-    "note": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Optional note to add to the ticket with the file, e.g. what the file is.",
-     "title": "Note"
-    },
     "ticket_id": {
      "title": "Ticket Id",
      "type": "integer"
+    },
+    "include_actions": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Include actions/notes. An action's timetaken is decimal hours (0.25 = 15 minutes).",
+     "title": "Include Actions"
+    },
+    "full_response": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
+     "title": "Full Response"
+    },
+    "actions_limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Actions per call (default 20, max 100).",
+     "title": "Actions Limit"
+    },
+    "actions_offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Action position to start from (0-based). Pass next_actions_offset.",
+     "title": "Actions Offset"
     }
    },
    "required": [
-    "ticket_id",
-    "filename",
-    "content"
+    "ticket_id"
    ],
-   "title": "halopsa_tickets_add_attachmentArguments",
+   "title": "halopsa_tickets_getArguments",
    "type": "object"
   },
-  "name": "halopsa_tickets_add_attachment"
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
  },
  {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": false,
-   "openWorldHint": true,
-   "readOnlyHint": false
-  },
+  "name": "halopsa_tickets_create",
   "description": "Create ticket",
   "inputSchema": {
    "properties": {
+    "summary": {
+     "title": "Summary",
+     "type": "string"
+    },
+    "client_id": {
+     "title": "Client Id",
+     "type": "integer"
+    },
+    "tickettype_id": {
+     "title": "Tickettype Id",
+     "type": "integer"
+    },
+    "details": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Details"
+    },
+    "priority_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Priority Id"
+    },
+    "halo_agent_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ID of an agent in HaloPSA, as returned by halopsa_agents_list. Not an agent ID from the calling platform.",
+     "title": "Halo Agent Id"
+    },
+    "site_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Site Id"
+    },
+    "user_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "HaloPSA contact id to set as the ticket's requester (HaloPSA calls this field user_id on a ticket), as returned by halopsa_users_search or halopsa_users_get as `id`. Distinct from client_id (the company) and halo_agent_id (the HaloPSA staff member handling the ticket).",
+     "title": "User Id"
+    },
     "category_1": {
      "anyOf": [
       {
@@ -1572,22 +439,6 @@
      "description": "Category 4 as its full path string, e.g. \"Hardware>Laptop\". Resolve one with halopsa_lookups_get (kinds: [\"categories\"], category_type_id: 4) and pass that row's `value` verbatim; this is not an id field.",
      "title": "Category 4"
     },
-    "client_id": {
-     "title": "Client Id",
-     "type": "integer"
-    },
-    "details": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Details"
-    },
     "full_response": {
      "anyOf": [
       {
@@ -1600,47 +451,6 @@
      "default": null,
      "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
      "title": "Full Response"
-    },
-    "halo_agent_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "ID of an agent in HaloPSA, as returned by halopsa_agents_list. Not an agent ID from the calling platform.",
-     "title": "Halo Agent Id"
-    },
-    "priority_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Priority Id"
-    },
-    "site_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Site Id"
-    },
-    "summary": {
-     "title": "Summary",
-     "type": "string"
     },
     "team_id": {
      "anyOf": [
@@ -1655,22 +465,18 @@
      "description": "Assigned team, by ID (halopsa_teams_list).",
      "title": "Team Id"
     },
-    "tickettype_id": {
-     "title": "Tickettype Id",
-     "type": "integer"
-    },
-    "user_id": {
+    "send_acknowledgement": {
      "anyOf": [
       {
-       "type": "integer"
+       "type": "boolean"
       },
       {
        "type": "null"
       }
      ],
      "default": null,
-     "description": "HaloPSA contact id to set as the ticket's requester (HaloPSA calls this field user_id on a ticket), as returned by halopsa_users_search or halopsa_users_get as `id`. Distinct from client_id (the company) and halo_agent_id (the HaloPSA staff member handling the ticket).",
-     "title": "User Id"
+     "description": "Whether HaloPSA e-mails the end user the new-ticket acknowledgement. false: it does not. Omit to use HaloPSA's own settings.",
+     "title": "Send Acknowledgement"
     }
    },
    "required": [
@@ -1681,466 +487,15 @@
    "title": "halopsa_tickets_createArguments",
    "type": "object"
   },
-  "name": "halopsa_tickets_create"
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
  },
  {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Get ticket details by ID",
-  "inputSchema": {
-   "properties": {
-    "actions_limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Actions per call (default 20, max 100).",
-     "title": "Actions Limit"
-    },
-    "actions_offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Action position to start from (0-based). Pass next_actions_offset.",
-     "title": "Actions Offset"
-    },
-    "full_response": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
-     "title": "Full Response"
-    },
-    "include_actions": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Include actions/notes. An action's timetaken is decimal hours (0.25 = 15 minutes).",
-     "title": "Include Actions"
-    },
-    "ticket_id": {
-     "title": "Ticket Id",
-     "type": "integer"
-    }
-   },
-   "required": [
-    "ticket_id"
-   ],
-   "title": "halopsa_tickets_getArguments",
-   "type": "object"
-  },
-  "name": "halopsa_tickets_get"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List tickets with optional filters by client, status, agent, open/closed state, or date occurred range",
-  "inputSchema": {
-   "properties": {
-    "client_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Client Id"
-    },
-    "closed_only": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Closed Only"
-    },
-    "dateoccurred_end": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "ISO-8601 end date for tickets",
-     "title": "Dateoccurred End"
-    },
-    "dateoccurred_start": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "ISO-8601 start date for tickets (e.g. 2026-04-06T00:00:00Z)",
-     "title": "Dateoccurred Start"
-    },
-    "halo_agent_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "ID of an agent in HaloPSA, as returned by halopsa_agents_list. Not an agent ID from the calling platform.",
-     "title": "Halo Agent Id"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Maximum number of results (default: 50, max 100).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "open_only": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Open Only"
-    },
-    "page_no": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Page number (1-indexed). Prefer offset / next_offset, which never skip.",
-     "title": "Page No"
-    },
-    "search": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Free-text search across tickets.",
-     "title": "Search"
-    },
-    "status_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Status Id"
-    },
-    "team_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only tickets assigned to this team (halopsa_teams_list).",
-     "title": "Team Id"
-    }
-   },
-   "title": "halopsa_tickets_listArguments",
-   "type": "object"
-  },
-  "name": "halopsa_tickets_list"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "List a ticket's actions (notes, replies, system events) with HaloPSA's native filters, with a richer field set than halopsa_tickets_get's include_actions path",
-  "inputSchema": {
-   "properties": {
-    "agent_only": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only actions by an agent (agentonly).",
-     "title": "Agent Only"
-    },
-    "conversation_only": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only conversation actions (conversationonly).",
-     "title": "Conversation Only"
-    },
-    "exclude_private": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Exclude private/internal notes (excludeprivate).",
-     "title": "Exclude Private"
-    },
-    "exclude_system": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Exclude system-generated events (excludesys).",
-     "title": "Exclude System"
-    },
-    "full_response": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
-     "title": "Full Response"
-    },
-    "important_only": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only actions flagged important (importantonly).",
-     "title": "Important Only"
-    },
-    "include_attachments": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Include attachment info (includeattachments).",
-     "title": "Include Attachments"
-    },
-    "include_html_email": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Include the HTML email body (includehtmlemail).",
-     "title": "Include Html Email"
-    },
-    "include_html_note": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Include the HTML note body (includehtmlnote).",
-     "title": "Include Html Note"
-    },
-    "is_child_notes": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only child-ticket notes (ischildnotes).",
-     "title": "Is Child Notes"
-    },
-    "limit": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Actions per page (default 20, max 100).",
-     "title": "Limit"
-    },
-    "offset": {
-     "anyOf": [
-      {
-       "minimum": 0,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
-     "title": "Offset"
-    },
-    "sla_only": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only SLA-relevant actions (slaonly).",
-     "title": "Sla Only"
-    },
-    "supplier_only": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Only actions by a supplier (supplieronly).",
-     "title": "Supplier Only"
-    },
-    "ticket_id": {
-     "title": "Ticket Id",
-     "type": "integer"
-    }
-   },
-   "required": [
-    "ticket_id"
-   ],
-   "title": "halopsa_tickets_list_actionsArguments",
-   "type": "object"
-  },
-  "name": "halopsa_tickets_list_actions"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": false
-  },
+  "name": "halopsa_tickets_update",
   "description": "Update ticket, including reassigning it to a different agent or team, changing its ticket type, categories or custom fields, or setting its client, site and end user (checked for consistency). Only the fields provided are changed.",
   "inputSchema": {
    "$defs": {
@@ -2202,6 +557,97 @@
     }
    },
    "properties": {
+    "ticket_id": {
+     "title": "Ticket Id",
+     "type": "integer"
+    },
+    "summary": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Summary"
+    },
+    "details": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Details"
+    },
+    "status_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Status Id"
+    },
+    "priority_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Priority Id"
+    },
+    "tickettype_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "New ticket type, by HaloPSA ticket type ID. Resolve a name to an ID with halopsa_lookups_get (kinds: [\"ticket_types\"]). Halo records the change as a hidden action on the ticket. Omit to leave the ticket type unchanged.",
+     "title": "Tickettype Id"
+    },
+    "halo_agent_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Assigned agent, by HaloPSA agent ID. Resolve a name to an ID with halopsa_agents_list. Not an agent ID from the calling platform.",
+     "title": "Halo Agent Id"
+    },
+    "team_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Assigned team, by ID. Resolve a name to an ID with halopsa_teams_list.",
+     "title": "Team Id"
+    },
     "category_1": {
      "anyOf": [
       {
@@ -2254,19 +700,6 @@
      "description": "Category 4 as its full path string, e.g. \"Hardware>Laptop\". Resolve one with halopsa_lookups_get (kinds: [\"categories\"], category_type_id: 4) and pass that row's `value` verbatim; this is not an id field.",
      "title": "Category 4"
     },
-    "client_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Move the ticket to this client, by HaloPSA client id (as returned by halopsa_clients_search). When it differs from the ticket's current client, site_id is required. Omit to leave unchanged.",
-     "title": "Client Id"
-    },
     "custom_fields": {
      "anyOf": [
       {
@@ -2283,32 +716,7 @@
      "description": "Custom fields to write. Address each field by id or by name; match the value to the field type (checkbox takes a boolean).",
      "title": "Custom Fields"
     },
-    "details": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Details"
-    },
-    "full_response": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
-     "title": "Full Response"
-    },
-    "halo_agent_id": {
+    "client_id": {
      "anyOf": [
       {
        "type": "integer"
@@ -2318,20 +726,8 @@
       }
      ],
      "default": null,
-     "description": "Assigned agent, by HaloPSA agent ID. Resolve a name to an ID with halopsa_agents_list. Not an agent ID from the calling platform.",
-     "title": "Halo Agent Id"
-    },
-    "priority_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Priority Id"
+     "description": "Move the ticket to this client, by HaloPSA client id (as returned by halopsa_clients_search). When it differs from the ticket's current client, site_id is required. Omit to leave unchanged.",
+     "title": "Client Id"
     },
     "site_id": {
      "anyOf": [
@@ -2346,60 +742,6 @@
      "description": "Site to set on the ticket, by HaloPSA site id (halopsa_sites_list). Must belong to the ticket's client (or client_id when given). Omit to leave unchanged.",
      "title": "Site Id"
     },
-    "status_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Status Id"
-    },
-    "summary": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Summary"
-    },
-    "team_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "Assigned team, by ID. Resolve a name to an ID with halopsa_teams_list.",
-     "title": "Team Id"
-    },
-    "ticket_id": {
-     "title": "Ticket Id",
-     "type": "integer"
-    },
-    "tickettype_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "New ticket type, by HaloPSA ticket type ID. Resolve a name to an ID with halopsa_lookups_get (kinds: [\"ticket_types\"]). Halo records the change as a hidden action on the ticket. Omit to leave the ticket type unchanged.",
-     "title": "Tickettype Id"
-    },
     "user_id": {
      "anyOf": [
       {
@@ -2412,88 +754,6 @@
      "default": null,
      "description": "End user (contact) to set on the ticket, by HaloPSA contact id (halopsa_users_search `id`). Must belong to the ticket's client (or client_id when given) and to site_id when a site is set. Changing the end user may trigger HaloPSA's own notification rules for the ticket. Omit to leave unchanged.",
      "title": "User Id"
-    }
-   },
-   "required": [
-    "ticket_id"
-   ],
-   "title": "halopsa_tickets_updateArguments",
-   "type": "object"
-  },
-  "name": "halopsa_tickets_update"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": false,
-   "openWorldHint": true,
-   "readOnlyHint": false
-  },
-  "description": "Create a contact; refuses and reports the existing record if the email is already in use",
-  "inputSchema": {
-   "properties": {
-    "client_id": {
-     "description": "HaloPSA client (company) this contact belongs to. Required by HaloPSA's Contact entity.",
-     "title": "Client Id",
-     "type": "integer"
-    },
-    "email": {
-     "title": "Email",
-     "type": "string"
-    },
-    "name": {
-     "title": "Name",
-     "type": "string"
-    },
-    "phonenumber": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Phonenumber"
-    },
-    "site_id": {
-     "anyOf": [
-      {
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "description": "HaloPSA site this contact belongs to; defaults to the client's main site when omitted",
-     "title": "Site Id"
-    }
-   },
-   "required": [
-    "name",
-    "email",
-    "client_id"
-   ],
-   "title": "halopsa_users_createArguments",
-   "type": "object"
-  },
-  "name": "halopsa_users_create"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Get contact details by ID",
-  "inputSchema": {
-   "properties": {
-    "contact_id": {
-     "title": "Contact Id",
-     "type": "integer"
     },
     "full_response": {
      "anyOf": [
@@ -2505,29 +765,332 @@
       }
      ],
      "default": null,
-     "description": "Return the contact exactly as HaloPSA sends it (very large).",
+     "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
      "title": "Full Response"
     }
    },
    "required": [
-    "contact_id"
+    "ticket_id"
    ],
-   "title": "halopsa_users_getArguments",
+   "title": "halopsa_tickets_updateArguments",
    "type": "object"
   },
-  "name": "halopsa_users_get"
- },
- {
   "annotations": {
+   "readOnlyHint": false,
    "destructiveHint": false,
    "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": true
-  },
-  "description": "Search contacts by name, email or phone number; omit query to list every contact (paged, active and inactive with include_inactive).",
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_tickets_add_action",
+  "description": "Add note to ticket, optionally logging time spent. Give time in minutes (time_taken_minutes or timetaken); it is saved in HaloPSA as decimal hours, so the returned timetaken is hours (30 minutes -> 0.5) and time_taken_minutes echoes the minutes.",
   "inputSchema": {
    "properties": {
-    "client_id": {
+    "ticket_id": {
+     "title": "Ticket Id",
+     "type": "integer"
+    },
+    "note": {
+     "title": "Note",
+     "type": "string"
+    },
+    "outcome": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Action outcome label (default: Note).",
+     "title": "Outcome"
+    },
+    "timetaken": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Time spent in MINUTES (e.g. 15), not hours. Same as time_taken_minutes; pass one.",
+     "title": "Timetaken"
+    },
+    "hidden_from_user": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hidden From User"
+    },
+    "time_taken_minutes": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Time spent in minutes (e.g. 90 for 1.5 hours). Converted to HaloPSA hours.",
+     "title": "Time Taken Minutes"
+    }
+   },
+   "required": [
+    "ticket_id",
+    "note"
+   ],
+   "title": "halopsa_tickets_add_actionArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_tickets_add_attachment",
+  "description": "Attach a file (e.g. a CSV or HTML report) to a ticket. content is base64, or plain text with content_encoding \"text\". Max 10 MB after decoding. With note, a note action is added too and the file is attached to it. Hidden from the end user unless hidden_from_user is false. Returns the attachment id (and action_id), not the content.",
+  "inputSchema": {
+   "properties": {
+    "ticket_id": {
+     "title": "Ticket Id",
+     "type": "integer"
+    },
+    "filename": {
+     "description": "File name with extension, e.g. \"weekly-report.csv\".",
+     "title": "Filename",
+     "type": "string"
+    },
+    "content": {
+     "description": "File content: base64 (default), or the text itself with content_encoding \"text\".",
+     "title": "Content",
+     "type": "string"
+    },
+    "content_encoding": {
+     "default": "base64",
+     "description": "\"base64\" (default) or \"text\" (UTF-8 text such as CSV or HTML, sent as is).",
+     "enum": [
+      "base64",
+      "text"
+     ],
+     "title": "Content Encoding",
+     "type": "string"
+    },
+    "content_type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "MIME type, e.g. text/csv. Inferred from the file extension if omitted.",
+     "title": "Content Type"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional note to add to the ticket with the file, e.g. what the file is.",
+     "title": "Note"
+    },
+    "hidden_from_user": {
+     "default": true,
+     "description": "Hide the file (and note) from the end user. Default true.",
+     "title": "Hidden From User",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ticket_id",
+    "filename",
+    "content"
+   ],
+   "title": "halopsa_tickets_add_attachmentArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_tickets_list_actions",
+  "description": "List a ticket's actions (notes, replies, system events) with HaloPSA's native filters, with a richer field set than halopsa_tickets_get's include_actions path",
+  "inputSchema": {
+   "properties": {
+    "ticket_id": {
+     "title": "Ticket Id",
+     "type": "integer"
+    },
+    "exclude_system": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Exclude system-generated events (excludesys).",
+     "title": "Exclude System"
+    },
+    "exclude_private": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Exclude private/internal notes (excludeprivate).",
+     "title": "Exclude Private"
+    },
+    "agent_only": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only actions by an agent (agentonly).",
+     "title": "Agent Only"
+    },
+    "supplier_only": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only actions by a supplier (supplieronly).",
+     "title": "Supplier Only"
+    },
+    "important_only": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only actions flagged important (importantonly).",
+     "title": "Important Only"
+    },
+    "is_child_notes": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only child-ticket notes (ischildnotes).",
+     "title": "Is Child Notes"
+    },
+    "include_html_note": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Include the HTML note body (includehtmlnote).",
+     "title": "Include Html Note"
+    },
+    "include_html_email": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Include the HTML email body (includehtmlemail).",
+     "title": "Include Html Email"
+    },
+    "include_attachments": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Include attachment info (includeattachments).",
+     "title": "Include Attachments"
+    },
+    "sla_only": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only SLA-relevant actions (slaonly).",
+     "title": "Sla Only"
+    },
+    "conversation_only": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only conversation actions (conversationonly).",
+     "title": "Conversation Only"
+    },
+    "limit": {
      "anyOf": [
       {
        "type": "integer"
@@ -2537,10 +1100,24 @@
       }
      ],
      "default": null,
-     "description": "Only contacts of this client.",
-     "title": "Client Id"
+     "description": "Actions per page (default 20, max 100).",
+     "title": "Limit"
     },
-    "include_details": {
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    },
+    "full_response": {
      "anyOf": [
       {
        "type": "boolean"
@@ -2550,10 +1127,60 @@
       }
      ],
      "default": null,
-     "description": "Ask HaloPSA for full contact records, so every phone field (home, fax) is present.",
-     "title": "Include Details"
+     "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
+     "title": "Full Response"
+    }
+   },
+   "required": [
+    "ticket_id"
+   ],
+   "title": "halopsa_tickets_list_actionsArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_audit_list",
+  "description": "List a ticket's field-change history from HaloPSA's audit log (read-only): for each change the date, the field key (value), the old value (from), the new value (to) and the HaloPSA agent_id. Use it for changes that have no action row, such as ticket type or category",
+  "inputSchema": {
+   "properties": {
+    "ticket_id": {
+     "title": "Ticket Id",
+     "type": "integer"
     },
-    "include_inactive": {
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Rows per page (default 100, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    },
+    "full_response": {
      "anyOf": [
       {
        "type": "boolean"
@@ -2563,8 +1190,53 @@
       }
      ],
      "default": null,
-     "description": "Include inactive contacts.",
-     "title": "Include Inactive"
+     "description": "Return the ticket exactly as HaloPSA sends it, with related records (ticket type, priority, user) expanded in full. Off by default: that reply can be very large, mostly the ticket type definition.",
+     "title": "Full Response"
+    }
+   },
+   "required": [
+    "ticket_id"
+   ],
+   "title": "halopsa_audit_listArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_clients_list",
+  "description": "List companies",
+  "inputSchema": {
+   "properties": {
+    "search": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Text to match in the company name.",
+     "title": "Search"
+    },
+    "inactive": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Include inactive",
+     "title": "Inactive"
     },
     "limit": {
      "anyOf": [
@@ -2592,7 +1264,827 @@
      "default": null,
      "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
      "title": "Offset"
+    }
+   },
+   "title": "halopsa_clients_listArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_clients_get",
+  "description": "Get company details by ID",
+  "inputSchema": {
+   "properties": {
+    "client_id": {
+     "title": "Client Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "client_id"
+   ],
+   "title": "halopsa_clients_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_clients_create",
+  "description": "Create company",
+  "inputSchema": {
+   "properties": {
+    "name": {
+     "title": "Name",
+     "type": "string"
     },
+    "website": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Website"
+    },
+    "phonenumber": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Main phone number; HaloPSA keeps it on the client's main site.",
+     "title": "Phonenumber"
+    },
+    "email": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Email of the client's main contact; HaloPSA has no company-level email.",
+     "title": "Email"
+    },
+    "notes": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Notes"
+    },
+    "contact_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Name of the main contact that holds email (default \"Main Contact\").",
+     "title": "Contact Name"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "title": "halopsa_clients_createArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_clients_search",
+  "description": "Search companies by name",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "title": "Query",
+     "type": "string"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum number of results (default: 25, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "title": "halopsa_clients_searchArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_assets_list",
+  "description": "List configuration items with optional filters",
+  "inputSchema": {
+   "properties": {
+    "client_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Client Id"
+    },
+    "site_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Site Id"
+    },
+    "assettype_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Assettype Id"
+    },
+    "inactive": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Include inactive",
+     "title": "Inactive"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum number of results (default: 50, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "title": "halopsa_assets_listArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_assets_get",
+  "description": "Get asset details by ID",
+  "inputSchema": {
+   "properties": {
+    "asset_id": {
+     "title": "Asset Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "asset_id"
+   ],
+   "title": "halopsa_assets_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_assets_search",
+  "description": "Search assets by inventory number and key fields",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "title": "Query",
+     "type": "string"
+    },
+    "client_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Client Id"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum number of results (default: 25, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "title": "halopsa_assets_searchArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_assets_list_types",
+  "description": "List asset types",
+  "inputSchema": {
+   "properties": {
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum number of results (default: 100, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "title": "halopsa_assets_list_typesArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_agents_list",
+  "description": "List technicians",
+  "inputSchema": {
+   "properties": {
+    "team_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only agents in this team (halopsa_teams_list).",
+     "title": "Team Id"
+    },
+    "inactive": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Include inactive",
+     "title": "Inactive"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum number of results (default: 50, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "title": "halopsa_agents_listArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_agents_get",
+  "description": "Get technician details by HaloPSA agent ID",
+  "inputSchema": {
+   "properties": {
+    "halo_agent_id": {
+     "description": "ID of an agent in HaloPSA, as returned by halopsa_agents_list. Not an agent ID from the calling platform.",
+     "title": "Halo Agent Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "halo_agent_id"
+   ],
+   "title": "halopsa_agents_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_teams_list",
+  "description": "List teams",
+  "inputSchema": {
+   "properties": {
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum number of results (default: 50, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "title": "halopsa_teams_listArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_invoices_list",
+  "description": "List invoices with optional filters by client, status, or date range",
+  "inputSchema": {
+   "properties": {
+    "client_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Client Id"
+    },
+    "status": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Invoice state: 'posted' or 'notposted'. Other values are rejected.",
+     "title": "Status"
+    },
+    "sent": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only invoices that were (true) or were not (false) sent.",
+     "title": "Sent"
+    },
+    "paid": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only invoices that are (true) or are not (false) paid.",
+     "title": "Paid"
+    },
+    "invoice_date_start": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "YYYY-MM-DD",
+     "title": "Invoice Date Start"
+    },
+    "invoice_date_end": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "YYYY-MM-DD",
+     "title": "Invoice Date End"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum number of results (default: 50, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "title": "halopsa_invoices_listArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_invoices_get",
+  "description": "Get invoice details by ID",
+  "inputSchema": {
+   "properties": {
+    "invoice_id": {
+     "title": "Invoice Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "invoice_id"
+   ],
+   "title": "halopsa_invoices_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_lookups_get",
+  "description": "Read HaloPSA's reference tables (ticket statuses, priorities, ticket types and the four categorisation trees, Category 1-4) so ids and category values come from the live tenant instead of being hardcoded. Returns every requested table in one call. Use it before halopsa_tickets_create or halopsa_tickets_update to resolve a name to the id or string those tools expect.",
+  "inputSchema": {
+   "properties": {
+    "kinds": {
+     "anyOf": [
+      {
+       "items": {
+        "enum": [
+         "statuses",
+         "priorities",
+         "ticket_types",
+         "categories"
+        ],
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Which reference tables to read. Defaults to all four. Ask for only what you need; categories is by far the largest.",
+     "title": "Kinds"
+    },
+    "category_type_id": {
+     "anyOf": [
+      {
+       "enum": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Restrict categories to one of Halo's four categorisation trees: 1 = Category 1, 2 = Category 2, 3 = Category 3, 4 = Category 4. Omit to read all four; every row carries its own type_id either way.",
+     "title": "Category Type Id"
+    },
+    "tickettype_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Ask Halo to restrict statuses and categories to those valid for this ticket type. Whether it narrows the list depends on how the tenant configured those restrictions.",
+     "title": "Tickettype Id"
+    },
+    "include_inactive": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Include inactive/hidden rows. Off by default.",
+     "title": "Include Inactive"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum rows per kind (default: 200, max 200). Narrow with category_type_id or tickettype_id rather than raising this.",
+     "title": "Limit"
+    },
+    "full_response": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Return rows exactly as HaloPSA sends them instead of the identifying fields.",
+     "title": "Full Response"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Row position to start from in each requested table (0-based). Pass a table's next_offset, asking for that one kind.",
+     "title": "Offset"
+    }
+   },
+   "title": "halopsa_lookups_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_sla_get",
+  "description": "Get an SLA's details by ID, including its priority list (id, name, response time, fix time, colour). Use it to resolve a priority name to the id halopsa_tickets_create/_update expect.",
+  "inputSchema": {
+   "properties": {
+    "sla_id": {
+     "title": "Sla Id",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "sla_id"
+   ],
+   "title": "halopsa_sla_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_users_search",
+  "description": "Search contacts by name, email or phone number; omit query to list every contact (paged, active and inactive with include_inactive).",
+  "inputSchema": {
+   "properties": {
     "query": {
      "anyOf": [
       {
@@ -2618,40 +2110,34 @@
      "default": null,
      "description": "Match query against the contact's phone fields instead of name/email.",
      "title": "Search Phonenumbers"
-    }
-   },
-   "title": "halopsa_users_searchArguments",
-   "type": "object"
-  },
-  "name": "halopsa_users_search"
- },
- {
-  "annotations": {
-   "destructiveHint": false,
-   "idempotentHint": true,
-   "openWorldHint": true,
-   "readOnlyHint": false
-  },
-  "description": "Update only the fields provided; set inactive to deactivate or reactivate a contact",
-  "inputSchema": {
-   "properties": {
-    "contact_id": {
-     "title": "Contact Id",
-     "type": "integer"
     },
-    "email": {
+    "limit": {
      "anyOf": [
       {
-       "type": "string"
+       "type": "integer"
       },
       {
        "type": "null"
       }
      ],
      "default": null,
-     "title": "Email"
+     "description": "Maximum number of results (default: 50, max 200).",
+     "title": "Limit"
     },
-    "inactive": {
+    "client_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Only contacts of this client.",
+     "title": "Client Id"
+    },
+    "include_inactive": {
      "anyOf": [
       {
        "type": "boolean"
@@ -2661,20 +2147,137 @@
       }
      ],
      "default": null,
-     "description": "true deactivates, false reactivates",
-     "title": "Inactive"
+     "description": "Include inactive contacts.",
+     "title": "Include Inactive"
     },
-    "name": {
+    "include_details": {
      "anyOf": [
       {
-       "type": "string"
+       "type": "boolean"
       },
       {
        "type": "null"
       }
      ],
      "default": null,
-     "title": "Name"
+     "description": "Ask HaloPSA for full contact records, so every phone field (home, fax) is present.",
+     "title": "Include Details"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "title": "halopsa_users_searchArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_phone_search",
+  "description": "Find who owns a phone number: contacts (any phone field), and the clients and sites whose own phone matches. At most 3 HaloPSA requests; active and inactive records.",
+  "inputSchema": {
+   "properties": {
+    "phone": {
+     "description": "Phone number in any format; only the digits are used.",
+     "title": "Phone",
+     "type": "string"
+    }
+   },
+   "required": [
+    "phone"
+   ],
+   "title": "halopsa_phone_searchArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_users_get",
+  "description": "Get contact details by ID",
+  "inputSchema": {
+   "properties": {
+    "contact_id": {
+     "title": "Contact Id",
+     "type": "integer"
+    },
+    "full_response": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Return the contact exactly as HaloPSA sends it (very large).",
+     "title": "Full Response"
+    }
+   },
+   "required": [
+    "contact_id"
+   ],
+   "title": "halopsa_users_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_users_create",
+  "description": "Create a contact; refuses and reports the existing record if the email is already in use",
+  "inputSchema": {
+   "properties": {
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "email": {
+     "title": "Email",
+     "type": "string"
+    },
+    "client_id": {
+     "description": "HaloPSA client (company) this contact belongs to. Required by HaloPSA's Contact entity.",
+     "title": "Client Id",
+     "type": "integer"
+    },
+    "site_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "HaloPSA site this contact belongs to; defaults to the client's main site when omitted",
+     "title": "Site Id"
     },
     "phonenumber": {
      "anyOf": [
@@ -2690,11 +2293,421 @@
     }
    },
    "required": [
+    "name",
+    "email",
+    "client_id"
+   ],
+   "title": "halopsa_users_createArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": false,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_users_update",
+  "description": "Update only the fields provided; set inactive to deactivate or reactivate a contact",
+  "inputSchema": {
+   "properties": {
+    "contact_id": {
+     "title": "Contact Id",
+     "type": "integer"
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Name"
+    },
+    "email": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Email"
+    },
+    "phonenumber": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Phonenumber"
+    },
+    "inactive": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "true deactivates, false reactivates",
+     "title": "Inactive"
+    }
+   },
+   "required": [
     "contact_id"
    ],
    "title": "halopsa_users_updateArguments",
    "type": "object"
   },
-  "name": "halopsa_users_update"
+  "annotations": {
+   "readOnlyHint": false,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_sites_list",
+  "description": "List sites with phone numbers (phone_fields), client and country",
+  "inputSchema": {
+   "properties": {
+    "client_id": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Scope to one client's sites",
+     "title": "Client Id"
+    },
+    "limit": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Maximum number of results (default: 50, max 200).",
+     "title": "Limit"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "title": "halopsa_sites_listArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  }
+ },
+ {
+  "name": "halopsa_teams_get",
+  "description": "Read a visible Team summary matching the selected list page.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "description": "Numeric ID from the list.",
+     "maximum": 2147483647,
+     "minimum": 1,
+     "title": "Id",
+     "type": "integer"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Rows on the source page.",
+     "maximum": 50,
+     "minimum": 1,
+     "title": "Limit",
+     "type": "integer"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "halopsa_teams_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "category": "teams",
+   "tags": [
+    "summary"
+   ],
+   "requiresExplicitGrant": false
+  }
+ },
+ {
+  "name": "halopsa_asset_types_get",
+  "description": "Read a visible AssetType summary matching the selected list page.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "description": "Numeric ID from the list.",
+     "maximum": 2147483647,
+     "minimum": 1,
+     "title": "Id",
+     "type": "integer"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Rows on the source page.",
+     "maximum": 50,
+     "minimum": 1,
+     "title": "Limit",
+     "type": "integer"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "halopsa_asset_types_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "category": "asset_types",
+   "tags": [
+    "summary"
+   ],
+   "requiresExplicitGrant": false
+  }
+ },
+ {
+  "name": "halopsa_ticket_types_get",
+  "description": "Read a visible TicketType summary matching the selected list page.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "description": "Numeric ID from the list.",
+     "maximum": 2147483647,
+     "minimum": 1,
+     "title": "Id",
+     "type": "integer"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Rows on the source page.",
+     "maximum": 50,
+     "minimum": 1,
+     "title": "Limit",
+     "type": "integer"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "halopsa_ticket_types_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "category": "ticket_types",
+   "tags": [
+    "summary"
+   ],
+   "requiresExplicitGrant": false
+  }
+ },
+ {
+  "name": "halopsa_statuses_get",
+  "description": "Read a visible Status summary matching the selected list page.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "description": "Numeric ID from the list.",
+     "maximum": 2147483647,
+     "minimum": 1,
+     "title": "Id",
+     "type": "integer"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Rows on the source page.",
+     "maximum": 50,
+     "minimum": 1,
+     "title": "Limit",
+     "type": "integer"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "halopsa_statuses_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "category": "statuses",
+   "tags": [
+    "summary"
+   ],
+   "requiresExplicitGrant": false
+  }
+ },
+ {
+  "name": "halopsa_categories_get",
+  "description": "Read a visible Category summary matching the selected list page.",
+  "inputSchema": {
+   "properties": {
+    "id": {
+     "description": "Numeric ID from the list.",
+     "maximum": 2147483647,
+     "minimum": 1,
+     "title": "Id",
+     "type": "integer"
+    },
+    "limit": {
+     "default": 20,
+     "description": "Rows on the source page.",
+     "maximum": 50,
+     "minimum": 1,
+     "title": "Limit",
+     "type": "integer"
+    },
+    "offset": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Record position to start from (0-based). Pass next_offset from the previous result.",
+     "title": "Offset"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "halopsa_categories_getArguments",
+   "type": "object"
+  },
+  "annotations": {
+   "readOnlyHint": true,
+   "destructiveHint": false,
+   "idempotentHint": true,
+   "openWorldHint": true
+  },
+  "_meta": {
+   "category": "categories",
+   "tags": [
+    "summary"
+   ],
+   "requiresExplicitGrant": false
+  }
  }
 ]
