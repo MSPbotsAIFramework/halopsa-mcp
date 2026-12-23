@@ -69,7 +69,7 @@ async def test_write_answered_without_a_record_is_not_a_success(upstream, answer
 async def test_refused_or_never_sent_is_not_called_unclear(upstream, outcome, write):
     error = await failure(upstream(outcome), write, body={"a": 1})
     assert len(upstream.seen) == 1
-    assert error.retryable is False
+    assert error.retryable is (outcome == 429)  # 429: not carried out, can be sent again
     assert "may already" not in error.message
 
 

@@ -8,7 +8,7 @@ READS = [op for op in OPS if op["cls"] == "read"]
 
 
 def test_number_of_served_reads():
-    assert len(READS) == 157
+    assert len(READS) == 141
 
 
 def test_secret_keys_never_leave_at_any_depth():
@@ -17,11 +17,12 @@ def test_secret_keys_never_leave_at_any_depth():
         assert json.loads(out) == {"rows": [{"id": 1}]}, key
 
 
-def test_custom_field_named_like_a_secret_loses_its_value():
-    fields = [{"name": "Admin Password", "value": "SECRET"}, {"label": "API key", "display": "SECRET"}, {"name": "Location", "value": "HQ"}]
-    assert json.loads(generated.render({"customfields": fields})) == {
-        "customfields": [{"name": "Admin Password"}, {"label": "API key"}, {"name": "Location", "value": "HQ"}]
-    }
+def test_custom_fields_are_withheld_whole():
+    fields = [{"name": "Admin Password", "value": "SECRET"}, {"name": "Salary", "value": "9"}, {"name": "Location", "value": "HQ"}]
+    assert json.loads(generated.render({"id": 1, "customfields": fields})) == {"id": 1}
+    # a pair that is not under customfields is still hidden by its name
+    pairs = json.loads(generated.render({"x": [{"name": "Admin Password", "value": "S"}, {"name": "Location", "value": "HQ"}]}))
+    assert pairs == {"x": [{"name": "Admin Password"}, {"name": "Location", "value": "HQ"}]}
 
 
 def test_untested_tools_say_so(monkeypatch):

@@ -249,7 +249,7 @@ async def test_error_envelope(name):
                 return_value=httpx.Response(status, json={"message": "boom"}))
             data = json.loads(_text(await app.call_tool(name, _args(op))))
         assert data["error"]["code"] == code and data["error"]["http_status"] == status
-        assert data["error"]["retryable"] is (status != 404 and op["cls"] not in ("write", "high_risk"))  # a read may be a POST query
+        assert data["error"]["retryable"] is (status == 429 or (status != 404 and op["cls"] not in ("write", "high_risk")))  # a read may be a POST query; a 429 was not carried out
 
 
 @pytest.mark.asyncio

@@ -5,6 +5,7 @@ _meta.requiresExplicitGrant=true and is listed and run only for requests that as
 (explicit.py). Without a check_grant callable none is registered at all.
 Write and high_risk tools additionally need confirm=true. Responses are trimmed.
 """
+
 import inspect
 import json
 import re
@@ -29,6 +30,8 @@ DROP_PATTERN = re.compile(getattr(_gops, "DROP_PATTERN", None) or r"(?!)", re.IG
 _PAIR_NAMES = ("name", "label", "fieldname", "field_name")
 _PAIR_VALUES = frozenset(("value", "display", "old_value", "new_value"))
 UNTESTED = getattr(_gops, "UNTESTED", False)
+# optional: kinds of JSON:API records never returned (singular, lower case), however the call brought them along
+DROP_TYPES = frozenset(getattr(_gops, "DROP_TYPES", ()))
 
 # Classes that are registered at all. The header that opens gated tools can be set by any caller (explicit.py), so it is
 # no protection for tools that change data or return secrets: those stay out until something stronger decides (T-725).
@@ -47,12 +50,30 @@ def error_envelope(code: str, message: str, retryable: bool = False, status: int
     return json.dumps({"error": err}, ensure_ascii=False)
 
 
+def _held(o: Any) -> bool:
+    """A record of a withheld kind, or a link that names one."""
+    if not DROP_TYPES or not isinstance(o, dict):
+        return False
+    attrs = o.get("attributes")
+    kinds = [
+        o.get("type"),
+        *(x.get(k) for x in (o, attrs) if isinstance(x, dict) for k in ("resource-type", "resource_type")),
+    ]
+    return any(isinstance(k, str) and k.lower().removesuffix("s") in DROP_TYPES for k in kinds)
+
+
 def slim(o: Any, depth: int = 0) -> Any:
     """Drop DROP_FIELDS and empty values, cap long strings and lists so responses stay small."""
+    if _held(o):
+        return None
     if isinstance(o, dict):
         out = {}
-        hide = any(str(k).lower() in _PAIR_NAMES and isinstance(v, str) and DROP_PATTERN.search(re.sub(r"[\s-]+", "_", v.strip()))
-                   for k, v in o.items())
+        hide = any(
+            str(k).lower() in _PAIR_NAMES
+            and isinstance(v, str)
+            and DROP_PATTERN.search(re.sub(r"[\s-]+", "_", v.strip()))
+            for k, v in o.items()
+        )
         for k, v in o.items():
             key = str(k).lower()
             if key in DROP_FIELDS or DROP_PATTERN.search(key) or (hide and key in _PAIR_VALUES):
@@ -63,6 +84,7 @@ def slim(o: Any, depth: int = 0) -> Any:
             out[k] = v
         return out
     if isinstance(o, list):
+        o = [v for v in o if not _held(v)]
         items = [slim(v, depth + 1) for v in o[:MAX_ITEMS]]
         if len(o) > MAX_ITEMS:
             items.append({"_truncated": f"{len(o) - MAX_ITEMS} more items omitted"})
@@ -118,7 +140,7 @@ def _ptype(p):
     return _PY.get(t, str)
 
 
-def _build_fn(op, client_factory, check_grant, guard=None):
+def _build_fn(op, client_factory, check_grant, guard=None, shape=None):
     gated = True  # every generated tool is off by default (lead supplement 2026-12-22 11:45), reads included
     confirm_needed = op["cls"] in ("write", "high_risk")
     # writes (incl. GET-typed writes) are never marked retryable; a read may use POST (a query with a JSON body)
@@ -134,21 +156,33 @@ def _build_fn(op, client_factory, check_grant, guard=None):
         else:
             sig.append(inspect.Parameter(p["py"], inspect.Parameter.KEYWORD_ONLY, default=None, annotation=ann | None))
     if EXTRA_PARAM and EXTRA_PARAM["name"] not in {p["py"] for p in op["params"]}:
-        sig.append(inspect.Parameter(
-            EXTRA_PARAM["name"], inspect.Parameter.KEYWORD_ONLY, default=None,
-            annotation=Annotated[str, Field(description=EXTRA_PARAM["desc"])] | None))
+        sig.append(
+            inspect.Parameter(
+                EXTRA_PARAM["name"],
+                inspect.Parameter.KEYWORD_ONLY,
+                default=None,
+                annotation=Annotated[str, Field(description=EXTRA_PARAM["desc"])] | None,
+            )
+        )
     b = op["body"]
     if b:
-        bt = {"json": dict[str, Any] | list[Any], "form": dict[str, Any], "multipart": dict[str, Any], "text": str}[b["kind"]]
+        bt = {"json": dict[str, Any] | list[Any], "form": dict[str, Any], "multipart": dict[str, Any], "text": str}[
+            b["kind"]
+        ]
         ann = Annotated[bt, Field(description=b["desc"] or "Request body")]
         if b["req"]:
             sig.append(inspect.Parameter("body", inspect.Parameter.KEYWORD_ONLY, annotation=ann))
         else:
             sig.append(inspect.Parameter("body", inspect.Parameter.KEYWORD_ONLY, default=None, annotation=ann | None))
     if confirm_needed:
-        sig.append(inspect.Parameter(
-            "confirm", inspect.Parameter.KEYWORD_ONLY, default=False,
-            annotation=Annotated[bool, Field(description="Must be true to execute this change")]))
+        sig.append(
+            inspect.Parameter(
+                "confirm",
+                inspect.Parameter.KEYWORD_ONLY,
+                default=False,
+                annotation=Annotated[bool, Field(description="Must be true to execute this change")],
+            )
+        )
     sig.sort(key=lambda x: x.default is not inspect.Parameter.empty)
 
     async def fn(**kw):
@@ -172,13 +206,19 @@ def _build_fn(op, client_factory, check_grant, guard=None):
                 v = int(v)
             if p["loc"] == "path":
                 s = str(v)
-                if p.get("ns"):  # "ID or URL-encoded path": 'group/project' and pre-encoded 'group%2Fproject' are both sent encoded exactly once
+                if p.get(
+                    "ns"
+                ):  # "ID or URL-encoded path": 'group/project' and pre-encoded 'group%2Fproject' are both sent encoded exactly once
                     s = unquote(s) if "%" in s else s
                     if any(seg in ("", ".", "..") for seg in s.split("/")):
                         return error_envelope("invalid_argument", f"Invalid value for {p['wire']}")
                     path = path.replace("{" + p["wire"] + "}", quote(s, safe=""))
                     continue
-                if s in ("", ".", "..") or ("/" in s and not p.get("slash")) or (p.get("slash") and any(seg in (".", "..") for seg in s.split("/"))):
+                if (
+                    s in ("", ".", "..")
+                    or ("/" in s and not p.get("slash"))
+                    or (p.get("slash") and any(seg in (".", "..") for seg in s.split("/")))
+                ):
                     return error_envelope("invalid_argument", f"Invalid value for {p['wire']}")
                 path = path.replace("{" + p["wire"] + "}", quote(s, safe="/" if p.get("slash") else ""))
             elif p["loc"] == "header":
@@ -187,7 +227,9 @@ def _build_fn(op, client_factory, check_grant, guard=None):
                 if isinstance(v, bool):
                     v = "true" if v else "false"
                 elif isinstance(v, list):
-                    v = ["true" if x is True else "false" if x is False else x for x in v]  # array of boolean -> true/false, not True/False
+                    v = [
+                        "true" if x is True else "false" if x is False else x for x in v
+                    ]  # array of boolean -> true/false, not True/False
                     if p.get("csv"):
                         v = ",".join(str(x) for x in v)
                 if isinstance(v, dict):
@@ -198,7 +240,11 @@ def _build_fn(op, client_factory, check_grant, guard=None):
         kwargs: dict[str, Any] = {"params": query or None}
         if hdrs:
             kwargs["headers"] = hdrs
-        if EXTRA_PARAM and kw.get(EXTRA_PARAM["name"]) is not None and EXTRA_PARAM["name"] not in {p["py"] for p in op["params"]}:
+        if (
+            EXTRA_PARAM
+            and kw.get(EXTRA_PARAM["name"]) is not None
+            and EXTRA_PARAM["name"] not in {p["py"] for p in op["params"]}
+        ):
             kwargs[EXTRA_PARAM["kwarg"]] = kw[EXTRA_PARAM["name"]]
         if op.get("scopes"):
             kwargs["scopes"] = op["scopes"]
@@ -211,7 +257,10 @@ def _build_fn(op, client_factory, check_grant, guard=None):
             if b["kind"] == "json":
                 kwargs["json_body"] = body
                 if b.get("ct") and b["ct"] != "application/json" and not b["ct"].startswith("text/json"):
-                    kwargs["headers"] = {**kwargs.get("headers", {}), "Content-Type": b["ct"]}  # e.g. application/json-patch+json
+                    kwargs["headers"] = {
+                        **kwargs.get("headers", {}),
+                        "Content-Type": b["ct"],
+                    }  # e.g. application/json-patch+json
             elif b["kind"] == "form":
                 kwargs["form_body"] = body
             elif b["kind"] == "multipart":
@@ -223,27 +272,52 @@ def _build_fn(op, client_factory, check_grant, guard=None):
         except httpx.HTTPError:
             return error_envelope("upstream_error", "Network error calling the vendor API.", not is_write)
         except Exception as exc:  # vendor client errors carry status_code
-            st = getattr(exc, "status_code", None)
-            if st is None:  # network error / timeout / any client failure without an HTTP status: envelope, never a bare ToolError
-                return error_envelope("upstream_error", "Network error calling the vendor API." + (" Could not confirm the change. Verify before retrying." if is_write else ""), not is_write)
-            code = {400: "invalid_argument", 401: "unauthorized", 403: "unauthorized", 404: "not_found",
-                    409: "conflict", 422: "invalid_argument", 429: "rate_limited"}.get(st, "upstream_error")
             if getattr(exc, "_code", None) and callable(getattr(exc, "to_envelope", None)):
-                return exc.to_envelope()  # vendor error with an explicit, actionable code (e.g. delegation not configured)
+                return (
+                    exc.to_envelope()
+                )  # vendor error with an explicit, actionable code (e.g. delegation not configured)
+            st = getattr(exc, "status_code", None)
+            if (
+                st is None
+            ):  # network error / timeout / any client failure without an HTTP status: envelope, never a bare ToolError
+                return error_envelope(
+                    "upstream_error",
+                    "Network error calling the vendor API."
+                    + (" Could not confirm the change. Verify before retrying." if is_write else ""),
+                    not is_write,
+                )
+            code = {
+                400: "invalid_argument",
+                401: "unauthorized",
+                403: "unauthorized",
+                404: "not_found",
+                409: "conflict",
+                422: "invalid_argument",
+                429: "rate_limited",
+            }.get(st, "upstream_error")
             msg = str(exc)
-            if is_write:
+            refused = getattr(
+                exc, "refused", None
+            )  # the vendor said no, so nothing was changed; the client may know better than the status
+            refused = refused if isinstance(refused, bool) else 400 <= st < 500 and st != 408
+            if is_write and not refused:
                 msg = "Could not confirm the change. Verify before retrying."
             again = getattr(exc, "retryable", None)  # the client knows a refusal sent as a 500 from an outage
             again = again if isinstance(again, bool) else st in (0, 429) or st >= 500
-            return error_envelope(code, msg, again and not is_write, st)
+            return error_envelope(
+                code, msg, st == 429 or (again and not is_write), st
+            )  # 429: not carried out, so it can be sent again
         if data is None:
             if is_write:
                 return json.dumps({"ok": True})
             return json.dumps({"empty": True, "note": "The vendor answered without any content."})
-        return render(data)
+        text = shape(op, kw, data) if shape is not None else None  # vendor-specific paging
+        return render(data) if text is None else text
 
     fn.__signature__ = inspect.Signature(sig, return_annotation=str)
-    fn.__annotations__ = {q.name: q.annotation for q in sig} | {"return": str}  # fastmcp>=2 reads annotations, not __signature__
+    fn.__annotations__ = {q.name: q.annotation for q in sig} | {
+        "return": str
+    }  # fastmcp>=2 reads annotations, not __signature__
     fn.__name__ = op["name"]
     fn.__doc__ = op["summary"] or op["name"]
     return fn
@@ -251,14 +325,17 @@ def _build_fn(op, client_factory, check_grant, guard=None):
 
 def _add_tool(mcp, fn, **kw):
     """mcp<2 FastMCP.add_tool(fn, **kw); standalone fastmcp>=2 needs a Tool object."""
-    if "name" in inspect.signature(mcp.add_tool).parameters:  # mcp.server.fastmcp; fastmcp 2.x also has _tool_manager but takes a Tool
+    if (
+        "name" in inspect.signature(mcp.add_tool).parameters
+    ):  # mcp.server.fastmcp; fastmcp 2.x also has _tool_manager but takes a Tool
         mcp.add_tool(fn, **kw)
     else:
         from fastmcp.tools import Tool
+
         mcp.add_tool(Tool.from_function(fn, **kw))
 
 
-def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None, served=SERVED):
+def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None, shape=None, served=SERVED):
     for op in OPS:
         if op["name"] in existing:
             continue
@@ -270,13 +347,17 @@ def register(mcp, client_factory, *, check_grant=None, existing=(), guard=None, 
             continue  # guarded ops are never exposed without their guardrail hook (fail closed)
         gated = True
         meta = {"category": "generated", "tags": ["generated", op["cls"]], "requiresExplicitGrant": gated}
-        note = {"read": "", "restricted_read": " [sensitive data]", "write": " [write: needs confirm=true]",
-                "high_risk": " [high risk: needs confirm=true]"}[op["cls"]]
+        note = {
+            "read": "",
+            "restricted_read": " [sensitive data]",
+            "write": " [write: needs confirm=true]",
+            "high_risk": " [high risk: needs confirm=true]",
+        }[op["cls"]]
         if UNTESTED is True or (UNTESTED and op["name"] in UNTESTED):
             note += " [not yet tested with a live account]"
         _add_tool(
             mcp,
-            _build_fn(op, client_factory, check_grant, guard),
+            _build_fn(op, client_factory, check_grant, guard, shape),
             name=op["name"],
             description=(op["summary"] or op["name"]) + f" ({op['method']} {op['path']})" + note,
             annotations=_ann(op),

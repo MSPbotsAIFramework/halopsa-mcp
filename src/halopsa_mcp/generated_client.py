@@ -16,15 +16,25 @@ from .config import Settings
 from .credentials import CredentialError, Credentials, current
 
 
+_UNCLEAR = "Result unknown: the change may already have been carried out. Check in HaloPSA first; do not run it again before that."
+MAX_PAGE_SIZE = 50  # upstream page_size cap; larger values are sent as 50
+
+
 class GeneratedApiError(Exception):
-    def __init__(self, code: str, message: str, status_code: int, retryable: bool):
+    def __init__(self, code: str, message: str, status_code: int, retryable: bool, refused: bool = False):
         super().__init__(message)
         self._code = code
         self.status_code = status_code
         self._retryable = retryable
+        self.refused = refused  # the vendor said no: nothing was changed
 
     def to_envelope(self) -> str:
-        err = {"code": self._code, "message": str(self)[:400], "retryable": self._retryable, "http_status": self.status_code}
+        err = {
+            "code": self._code,
+            "message": str(self)[:400],
+            "retryable": self._retryable,
+            "http_status": self.status_code,
+        }
         return json.dumps({"error": err}, ensure_ascii=False)
 
 
@@ -48,6 +58,8 @@ class GeneratedClient:
         **_unused: Any,
     ) -> Any:
         is_write = method != "GET" or side_effect
+        if params and isinstance(params.get("page_size"), int) and params["page_size"] > MAX_PAGE_SIZE:
+            params = {**params, "page_size": MAX_PAGE_SIZE}
         try:
             async with HaloClient(self._creds, self._settings, transport=self._transport) as client:
                 hdrs = dict(headers or {})
@@ -68,8 +80,17 @@ class GeneratedClient:
             raise GeneratedApiError("invalid_argument", str(exc), 400, False) from exc
         except ApiError as exc:
             status = exc.status if exc.status is not None else 502
-            message = "Could not confirm the change. Verify before retrying." if is_write else str(exc)
-            raise GeneratedApiError(exc.code, message, status, exc.retryable and not is_write) from exc
+            if not is_write:
+                raise GeneratedApiError(exc.code, str(exc), status, exc.retryable) from exc
+            refused = getattr(exc, "refused", None)
+            refused = refused if isinstance(refused, bool) else 400 <= status < 500 and status != 408
+            if status == 429:
+                message = "Not carried out: HaloPSA is rate limiting. Wait a moment and send it again."
+            elif refused:
+                message = str(exc)  # the vendor's own reason
+            else:
+                message = str(exc) if "may already have been carried out" in str(exc) else _UNCLEAR
+            raise GeneratedApiError(exc.code, message, status, status == 429, refused) from exc
 
 
 def make_client_factory(settings: Settings):

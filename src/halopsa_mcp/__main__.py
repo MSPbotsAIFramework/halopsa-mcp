@@ -21,7 +21,9 @@ def main() -> None:
 
     import uvicorn
 
-    uvicorn.run(create_app(settings, check_grant=explicit.opened), host=settings.mcp_http_host, port=settings.mcp_http_port)
+    uvicorn.run(
+        create_app(settings, check_grant=explicit.opened), host=settings.mcp_http_host, port=settings.mcp_http_port
+    )
 
 
 if __name__ == "__main__":

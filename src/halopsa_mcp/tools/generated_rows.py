@@ -1,0 +1,93 @@
+# Copyright 2026 MSPbots.ai
+# SPDX-License-Identifier: Apache-2.0
+"""How a long list answer is cut so that the caller can go on.
+
+Lists without an upstream page parameter carry local ``limit``/``offset`` params (never sent on the wire) and are
+sliced here. Lists with ``page_size`` are capped upstream (see ``generated_client``) and told how to get the next page.
+"""
+
+import json
+from typing import Any
+
+from . import generated as g
+
+MAX_ROWS = g.MAX_ITEMS  # rows per call, also the cap for the upstream page_size
+BUDGET = g.MAX_CHARS - 1000  # room for the paging note
+
+
+def _fit(rows: list[Any], other: dict[str, Any]) -> list[Any]:
+    """The first rows that fit in one answer (at least one)."""
+    out: list[Any] = []
+    size = len(json.dumps(other, ensure_ascii=False))
+    for row in rows:
+        row = g.slim(row, 1)
+        if row is None:
+            row = {}
+        length = len(json.dumps(row, ensure_ascii=False, separators=(",", ":"))) + 1
+        if not out and size + length > BUDGET:  # one row alone is too long: keep a short form so that paging goes on
+            row = {"_too_long": "This row is too long to show."} if isinstance(row, dict) else str(row)[: g.MAX_STR]
+            length = len(json.dumps(row, ensure_ascii=False)) + 1
+        size += length
+        if size > BUDGET:
+            break
+        out.append(row)
+    return out
+
+
+def _int(v: Any, default: int) -> int:
+    return v if isinstance(v, int) and not isinstance(v, bool) else default
+
+
+def _held(key: Any) -> bool:
+    low = str(key).lower()
+    return low in g.DROP_FIELDS or bool(g.DROP_PATTERN.search(low))
+
+
+def shape(op: dict[str, Any], kw: dict[str, Any], data: Any) -> str | None:
+    """The answer of a list tool with the way to the next page; ``None`` leaves it to the default."""
+    names = {p["py"] for p in op["params"]}
+    local = any(p["py"] == "offset" and p.get("local") for p in op["params"])
+    upstream = "page_size" in names
+    if not (local or upstream):
+        return None
+    if isinstance(data, list):
+        key, rows, other = None, data, {}
+    elif isinstance(data, dict):
+        key = max((k for k, v in data.items() if isinstance(v, list) and not _held(k)), key=lambda k: len(data[k]), default=None)
+        if key is None:
+            return None
+        rows = data[key]
+        other = {k: g.slim(v, 1) for k, v in data.items() if k != key and not _held(k)}
+    else:
+        return None
+    other = {k: v for k, v in other.items() if v not in (None, "", [], {})}
+    page: dict[str, Any] = {}
+    if local:
+        limit = min(max(_int(kw.get("limit"), MAX_ROWS), 1), MAX_ROWS)
+        start = max(_int(kw.get("offset"), 0), 0)
+        total = len(rows)
+        kept = _fit(rows[start : start + limit], other)
+        page = {"returned": len(kept), "total": total}
+        if start + len(kept) < total:
+            page["next"] = f"Call again with offset={start + len(kept)}."
+    else:
+        size = min(_int(kw.get("page_size"), MAX_ROWS), MAX_ROWS)
+        number = max(_int(kw.get("page_no"), 1), 1)
+        paged = kw.get("pageinate") is True or kw.get("page_size") is not None
+        total = other.get("record_count")
+        total = total if isinstance(total, int) and not isinstance(total, bool) else None
+        kept = _fit(rows[:MAX_ROWS], other)
+        page = {"returned": len(kept)}
+        if total is not None:
+            page["total"] = total
+        if len(kept) < len(rows):
+            page["next"] = (
+                f"Some rows were cut for length. Call again with pageinate=true, page_size={max(len(kept), 1)} and "
+                f"page_no={number if paged else 1}, then page_no+1 for the rest."
+            )
+        elif paged and (len(rows) >= size or (total is not None and (number - 1) * size + len(rows) < total)):
+            page["next"] = f"Call again with page_no={number + 1} and the same page_size (at most {MAX_ROWS})."
+        elif not paged and (total is None or total > len(rows)) and len(rows) > MAX_ROWS:
+            page["next"] = f"Call again with pageinate=true, page_size={MAX_ROWS} and page_no=2."
+    body = {key or "items": kept, **other, "page": page}
+    return json.dumps(body, ensure_ascii=False, separators=(",", ":"))
