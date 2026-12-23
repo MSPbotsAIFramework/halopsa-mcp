@@ -11,7 +11,7 @@ DROP_PATTERN = (
     # rates
     r"|charge_?rates?|default_?rate|hourly_?rate|billing_?rate|travel_?rate|mileage_?rate|^rates?$|^rate_?override$|^rate_days$|^(linked|overriding|project_overriding|current)_rates?$"
     # custom fields
-    r"|custom_?fields?"
+    r"|custom_?fields?|^cf[a-z0-9_]"
     # urls, links, uris, free-form bodies, logs, sql
     r"|url$|(?<!usetech)(?<!auto_)(?<!existing_)(?<!send)link$|links$|href|uri$|^uri|secure_link|external_link|^published_id$|report_access|request_?body|^automation_params$|^command$|^(sql_)?script$|^connection_string$|^trace$|(^|_)log$|payload|(request|response)_headers?|authentication_header|sql_(string|server|database|user)|filter_sql"
     # personal e-mail, phone, user name, street and mail addresses
@@ -11502,8 +11502,8 @@ OPS = [
         "name": "halopsa_list_dashboard_links_repository",
         "method": "GET",
         "path": "/DashboardLinksRepository",
-        "cls": "read",
-        "summary": "List of DashboardLinks.",
+        "cls": "restricted_read",
+        "summary": "List of DashboardLinks. Paging incomplete, to be fixed.",
         "params": [
             {
                 "py": "access_control_level",
@@ -13209,8 +13209,8 @@ OPS = [
         "name": "halopsa_list_meter_reading",
         "method": "GET",
         "path": "/MeterReading",
-        "cls": "read",
-        "summary": "List of DeviceMeterReading.",
+        "cls": "restricted_read",
+        "summary": "List of DeviceMeterReading. Paging incomplete, to be fixed.",
         "params": [
             {
                 "py": "asset_id",
@@ -45598,8 +45598,8 @@ OPS = [
         "name": "halopsa_list_release",
         "method": "GET",
         "path": "/Release",
-        "cls": "read",
-        "summary": "List release records.",
+        "cls": "restricted_read",
+        "summary": "List release records. Paging incomplete, to be fixed.",
         "params": [
             {
                 "py": "count",
@@ -51298,8 +51298,8 @@ OPS = [
         "name": "halopsa_list_service_status",
         "method": "GET",
         "path": "/ServiceStatus",
-        "cls": "read",
-        "summary": "List of ServStatus.",
+        "cls": "restricted_read",
+        "summary": "List of ServStatus. Paging incomplete, to be fixed.",
         "params": [
             {
                 "py": "count",

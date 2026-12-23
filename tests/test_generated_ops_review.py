@@ -19,11 +19,13 @@ RESTRICTED = [
     "list_version_info", "get_version_info_get_one_spotlight_by_id", "list_asset_type_mappings",
 ]
 
+PAGING_INCOMPLETE = ["dashboard_links_repository", "meter_reading", "release", "service_status"]
+
 
 def test_counts():
     c = Counter(o["cls"] for o in G.OPS)
-    assert c["read"] == 141 == 157 - 1 - 15
-    assert c["restricted_read"] == 728 + 15
+    assert c["read"] == 137 == 157 - 1 - 15 - 4
+    assert c["restricted_read"] == 728 + 15 + 4
     assert c["write"] == 195 + 1
 
 
@@ -68,8 +70,9 @@ def test_local_paging_params():
 
 
 def test_page_size_note():
-    ops = [o for o in READS if any(p["py"] == "page_size" for p in o["params"])]
-    assert len(ops) == 4
+    ops = [BY[f"halopsa_list_{n}"] for n in PAGING_INCOMPLETE]
+    assert all(any(p["py"] == "page_size" for p in o["params"]) for o in ops)
+    assert not [o for o in READS if any(p["py"] == "page_size" for p in o["params"])]
     for o in ops:
         d = {p["py"]: p["desc"] for p in o["params"]}
         assert "50" in d["page_size"] and "page_no" in d["page_size"]
@@ -164,3 +167,17 @@ def test_currency_history_rate_kept_other_rates_dropped():
     assert out["history"] == [{"id": 1, "cid": 2, "enddate": "2025-01-01", "exchange_rate": 1.25}]
     assert out["charge"] == {"id": 3}
     assert "rate" not in slim({"id": 3, "cid": 2, "enddate": "x", "rate": 1})
+
+
+
+@pytest.mark.parametrize("n", PAGING_INCOMPLETE)
+def test_paging_incomplete_lists_are_not_registered(n):
+    op = BY[f"halopsa_list_{n}"]
+    assert op["cls"] == "restricted_read" and "paging incomplete, to be fixed" in op["summary"].lower()
+
+
+def test_cf_pattern_keeps_other_keys():
+    for key in ("cf_defaults", "cf_display_values_only", "CFSerial", "cfcolor", "CF1"):
+        assert PAT.search(key), key
+    for key in ("description", "confirm", "ccf", "id"):
+        assert not PAT.search(key), key

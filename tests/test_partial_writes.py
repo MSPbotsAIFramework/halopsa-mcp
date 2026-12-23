@@ -359,3 +359,52 @@ async def test_clients_create_missing_field_text_names_only_missing(respx_mock, 
     out = await call("halopsa_clients_create", name="Acme", email="a@b.example", phonenumber="1")
     assert "not save email." in out["warning"] and "Set email on the client's main contact." in out["warning"]
     assert "phonenumber" not in out["warning"]
+
+
+# ---- 200 with [] / {} is the same as an empty body ----------------------------------------------------
+
+BLANK = [[], {}, [{}]]
+
+
+@pytest.mark.parametrize("blank", BLANK)
+async def test_tickets_create_blank_200_is_unknown(respx_mock, call, blank):
+    respx_mock.get(f"{API}/Client/3").mock(return_value=httpx.Response(200, json={"id": 3}))
+    post = respx_mock.post(f"{API}/Tickets").mock(return_value=httpx.Response(200, json=blank))
+    out = await call("halopsa_tickets_create", summary="S", client_id=3, tickettype_id=1)
+    assert "Result unknown" in out["error"]["message"] and out["error"]["retryable"] is False
+    assert post.call_count == 1
+
+
+@pytest.mark.parametrize("blank", BLANK)
+async def test_add_action_blank_200_is_unknown(respx_mock, call, blank):
+    post = respx_mock.post(f"{API}/Actions").mock(return_value=httpx.Response(200, json=blank))
+    out = await call("halopsa_tickets_add_action", ticket_id=5, note="n")
+    assert "Result unknown" in out["error"]["message"] and out["error"]["retryable"] is False
+    assert post.call_count == 1
+
+
+@pytest.mark.parametrize("blank", BLANK)
+async def test_users_create_blank_200_is_unknown(respx_mock, call, blank):
+    respx_mock.get(f"{API}/Users").mock(return_value=httpx.Response(200, json={"users": []}))
+    respx_mock.get(f"{API}/Site/2").mock(return_value=httpx.Response(200, json={"id": 2, "client_id": 1}))
+    respx_mock.get(f"{API}/Client/1").mock(return_value=httpx.Response(200, json={"id": 1}))
+    post = respx_mock.post(f"{API}/Users").mock(return_value=httpx.Response(200, json=blank))
+    out = await call("halopsa_users_create", name="Bo", email="b@c.example", client_id=1, site_id=2)
+    assert "Result unknown" in out["error"]["message"] and post.call_count == 1
+
+
+@pytest.mark.parametrize("blank", BLANK)
+async def test_users_update_blank_200_still_rereads(respx_mock, call, blank):
+    read, post = user_routes(respx_mock, httpx.Response(200, json=blank))
+    out = await call("halopsa_users_update", contact_id=4, name="Bo")
+    assert out["updated"] is True and out["contact"]["id"] == 4
+    assert (read.call_count, post.call_count) == (2, 1)
+
+
+@pytest.mark.parametrize("blank", BLANK)
+async def test_tickets_update_blank_200_still_rereads(respx_mock, call, blank):
+    update, action, read = ticket_routes(respx_mock)
+    update.mock(return_value=httpx.Response(200, json=blank))
+    out = await call("halopsa_tickets_update", ticket_id=5, summary="S")
+    assert "error" not in out and out["id"] == 5
+    assert update.call_count == 1 and read.call_count >= 1

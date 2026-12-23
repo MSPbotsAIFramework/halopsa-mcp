@@ -8,7 +8,7 @@ READS = [op for op in OPS if op["cls"] == "read"]
 
 
 def test_number_of_served_reads():
-    assert len(READS) == 141
+    assert len(READS) == 137
 
 
 def test_secret_keys_never_leave_at_any_depth():
@@ -50,3 +50,12 @@ def test_gets_that_change_something_are_not_reads():
 
 def test_paging_token_is_kept():
     assert json.loads(generated.render({"pagination_token": "abc"})) == {"pagination_token": "abc"}
+
+
+def test_cf_keys_and_pairs_are_withheld():
+    out = generated.render({"id": 1, "CFSerial": "A", "cf_x": "B", "cfcolor": "C", "CF1": "D",
+                            "rows": [{"id": 2, "CFx": "E"}],
+                            "fields": [{"name": "CFColor", "value": "SECRET"}, {"name": "Location", "value": "HQ"}]})
+    got = json.loads(out)
+    assert "SECRET" not in out
+    assert got == {"id": 1, "rows": [{"id": 2}], "fields": [{"name": "CFColor"}, {"name": "Location", "value": "HQ"}]}

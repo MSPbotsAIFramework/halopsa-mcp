@@ -72,6 +72,13 @@ def _map_status(status: int, detail: str) -> ApiError:
     return ApiError("upstream_error", f"HaloPSA returned {status}. {detail}".strip(), status >= 500, status)
 
 
+def _blank(value: Any) -> bool:
+    """[], {} or a list of only empty objects."""
+    if isinstance(value, list):
+        return all(isinstance(v, dict) and not v for v in value)
+    return isinstance(value, dict) and not value
+
+
 def unclear(why: str, status: int | None = None) -> ApiError:
     """A change was sent and its outcome is unknown: say so, and never invite a blind repeat."""
     return ApiError(
@@ -286,11 +293,14 @@ class HaloClient:
                 raise unclear("HaloPSA returned an empty response", status)
             return None
         try:
-            return response.json()
+            parsed = response.json()
         except ValueError as exc:
             if not read:
                 raise unclear("HaloPSA returned a response that is not JSON", status) from exc
             raise ApiError("upstream_error", "HaloPSA returned a response that is not JSON.", True) from exc
+        if not read and not allow_empty and _blank(parsed):  # same as an empty body: nothing says it was saved
+            raise unclear("HaloPSA returned an empty result", status)
+        return parsed
 
     @staticmethod
     def _payload(body: Any, form: Any, multipart: Any, content: Any) -> dict[str, Any]:
