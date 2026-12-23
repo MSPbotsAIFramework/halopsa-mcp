@@ -15,6 +15,7 @@ A token is fetched once per tool call and never kept beyond it.
 
 import asyncio
 import email.utils
+import json
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -25,6 +26,7 @@ from .config import Settings
 from .credentials import Credentials, Endpoints, resolve_endpoints
 
 RETRY_STATUSES = {429, 500, 502, 503, 504}
+NOT_SENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 MAX_BACKOFF = 20.0
 USER_AGENT = "mspbots-halopsa-mcp/1.0"
 
@@ -58,6 +60,17 @@ def _status_to_error(status: int, detail: str) -> ApiError:
     if status == 429:
         return ApiError("rate_limited", "HaloPSA rate limit reached. Try again shortly.", True, status)
     return ApiError("upstream_error", f"HaloPSA returned {status}. {detail}".strip(), status >= 500, status)
+
+
+def unclear(why: str, status: int | None = None) -> ApiError:
+    """A change was sent and its outcome is unknown: say so, and never invite a blind repeat."""
+    return ApiError(
+        "upstream_error",
+        f"Result unknown: {why}. The change may already have been carried out. "
+        "Check in HaloPSA first; do not run it again before that.",
+        False,
+        status,
+    )
 
 
 def error_detail(response: httpx.Response) -> str:
@@ -115,8 +128,8 @@ class HaloClient:
     async def _send(self, method: str, url: str, *, idempotent: bool = True, **kwargs: Any) -> httpx.Response:
         """Send with retries on 429/5xx/timeouts, honouring Retry-After and the per-call budget.
 
-        A non-idempotent write is retried only on 429: after a 5xx or a timeout HaloPSA may already have
-        saved it, and sending it again would create a duplicate.
+        A write (``idempotent=False``) is sent once, whatever the answer: after a 5xx or a timeout HaloPSA may
+        already have saved it, and sending it again would create a duplicate.
         """
         attempt = 0
         while True:
@@ -127,12 +140,15 @@ class HaloClient:
                     attempt += 1
                     await asyncio.sleep(min(2.0**attempt, MAX_BACKOFF))
                     continue
-                raise ApiError("upstream_error", "HaloPSA did not respond in time.", True) from exc
+                if not idempotent and not isinstance(exc, NOT_SENT):
+                    raise unclear("HaloPSA did not respond in time") from exc
+                raise ApiError("upstream_error", "HaloPSA did not respond in time.", idempotent) from exc
             except httpx.HTTPError as exc:
-                raise ApiError("upstream_error", f"Could not reach HaloPSA: {type(exc).__name__}.", True) from exc
+                if not idempotent and not isinstance(exc, NOT_SENT):
+                    raise unclear(f"the connection to HaloPSA broke ({type(exc).__name__})") from exc
+                raise ApiError("upstream_error", f"Could not reach HaloPSA: {type(exc).__name__}.", idempotent) from exc
 
-            retry = response.status_code in RETRY_STATUSES if idempotent else response.status_code == 429
-            if retry and attempt < self._settings.max_retries:
+            if idempotent and response.status_code in RETRY_STATUSES and attempt < self._settings.max_retries:
                 wait = _retry_after(response, attempt + 1)
                 if time.monotonic() + wait < self._deadline:
                     attempt += 1
@@ -188,25 +204,56 @@ class HaloClient:
         *,
         params: dict[str, Any] | None = None,
         body: Any = None,
+        idempotent: bool | None = None,
+        extra_headers: dict[str, str] | None = None,
+        form: dict[str, Any] | None = None,
+        multipart: dict[str, Any] | None = None,
+        content: str | None = None,
     ) -> Any:
         token = await self.token()
         clean = {k: _param(v) for k, v in (params or {}).items() if v is not None and v != ""}
+        read = (method in ("GET", "HEAD")) if idempotent is None else idempotent
         response = await self._send(
             method,
             f"{self.endpoints.api_url}{path}",
             params=clean,
-            json=body,
-            headers={"Authorization": f"Bearer {token}"},
-            idempotent=method in ("GET", "HEAD"),
+            **self._payload(body, form, multipart, content),
+            headers={**(extra_headers or {}), "Authorization": f"Bearer {token}"},
+            idempotent=read,
         )
-        if response.status_code >= 400:
-            raise _status_to_error(response.status_code, error_detail(response))
-        if response.status_code == 204 or not response.content:
+        status = response.status_code
+        if not read and (300 <= status < 400 or status == 408 or status >= 500):
+            detail = error_detail(response) if status >= 400 else ""
+            raise unclear(f"HaloPSA returned {status}" + (f" ({detail[:300]})" if detail else ""), status)
+        if 300 <= status < 400:
+            message = f"HaloPSA answered with a redirect ({status}). Check the URL."
+            raise ApiError("upstream_error", message, False, status)
+        if status >= 400:
+            error = _status_to_error(status, error_detail(response))
+            error.retryable = error.retryable and read
+            raise error
+        if status == 204:
+            return None
+        if not response.content.strip():
+            if not read:  # a saved change is always echoed back
+                raise unclear("HaloPSA returned an empty response", status)
             return None
         try:
             return response.json()
         except ValueError as exc:
+            if not read:
+                raise unclear("HaloPSA returned a response that is not JSON", status) from exc
             raise ApiError("upstream_error", "HaloPSA returned a response that is not JSON.", True) from exc
+
+    @staticmethod
+    def _payload(body: Any, form: Any, multipart: Any, content: Any) -> dict[str, Any]:
+        if form is not None:
+            return {"data": {k: _param(v) for k, v in form.items()}}
+        if multipart is not None:  # text-only multipart/form-data fields
+            return {"files": {k: (None, v if isinstance(v, str) else json.dumps(v)) for k, v in multipart.items()}}
+        if content is not None:
+            return {"content": content}
+        return {"json": body}
 
     async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
         return await self.request("GET", path, params=params)
