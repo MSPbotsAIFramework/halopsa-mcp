@@ -109,35 +109,82 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                 body["newclient_sendwelcomeemail"] = False
             saved = api.first(await client.post("/Client", [{k: v for k, v in body.items() if v is not None}]))
             client_id = saved.get("id")
+            if client_id is None:
+                raise api.unclear("HaloPSA did not return the new client's id")
+
+            def created(current: dict[str, Any], warning: str) -> dict[str, Any]:
+                out = {k: current[k] for k in CREATED_FIELDS if current.get(k) not in (None, "")}
+                out.setdefault("id", client_id)
+                out["warning"] = warning
+                return out
 
             async def reread(current: dict[str, Any]) -> dict[str, Any]:
                 return api.first(await client.get(f"/Client/{seg(client_id)}", {"includedetails": True})) or current
 
+            made = f"The client was created (id {client_id}); do not create it again."
             if (phonenumber or email) and client_id is not None:
-                saved = await reread(saved)
+                try:
+                    saved = await reread(saved)
+                except api.ApiError as exc:
+                    return created(
+                        saved,
+                        f"{made} Reading it back failed: {api.sentence(exc.message)} It is not known whether the "
+                        "main contact exists. Check with halopsa_users_search first, then add it with "
+                        "halopsa_users_create if missing.",
+                    )
             if email and client_id is not None and not saved.get("main_contact_email") and saved.get("main_site_id"):
                 # Halo did not create the main contact: add it as a contact of the main site.
-                await client.post(
-                    "/Users",
-                    [
-                        {
-                            "name": contact,
-                            "emailaddress": email,
-                            "client_id": int(client_id),
-                            "site_id": int(seg(saved["main_site_id"])),
-                            "ismaincontact": True,
-                        }
-                    ],
-                )
-                saved = await reread(saved)
+                try:
+                    posted = api.first(
+                        await client.post(
+                            "/Users",
+                            [
+                                {
+                                    "name": contact,
+                                    "emailaddress": email,
+                                    "client_id": int(client_id),
+                                    "site_id": int(seg(saved["main_site_id"])),
+                                    "ismaincontact": True,
+                                }
+                            ],
+                        )
+                    )
+                    if posted.get("id") is None:
+                        raise api.unclear("HaloPSA did not return the new contact's id")  # noqa: TRY301
+                except api.ApiError as exc:
+                    if exc.unknown:
+                        why = (
+                            "the result of creating the contact is unknown (it may already exist): check with "
+                            "halopsa_users_search first, then add it with halopsa_users_create if missing."
+                        )
+                    elif exc.status == 429:
+                        why = (
+                            "the contact was NOT created (rate limit). Wait a moment, then add it with "
+                            "halopsa_users_create."
+                        )
+                    else:
+                        reason = api.sentence(exc.message)
+                        why = f"the contact was not created: {reason} Add it with halopsa_users_create."
+                    return created(saved, f"{made} But {why}")
+                try:
+                    saved = await reread(saved)
+                except api.ApiError as exc:
+                    reason = api.sentence(exc.message)
+                    return created(
+                        saved,
+                        f"{made} The contact was created, but reading the client back failed: {reason} "
+                        "The details shown may be incomplete.",
+                    )
             result: dict[str, Any] = {k: saved[k] for k in CREATED_FIELDS if saved.get(k) not in (None, "")}
-            stored = (("phonenumber", phonenumber, "main_phonenumber"), ("email", email, "main_contact_email"))
-            missing = [label for label, value, key in stored if value and not saved.get(key)]
+            stored = (
+                ("phonenumber", phonenumber, "main_phonenumber", "the client's main site"),
+                ("email", email, "main_contact_email", "the client's main contact"),
+            )
+            missing = [(label, where) for label, value, key, where in stored if value and not saved.get(key)]
             if missing:
-                result["warning"] = (
-                    f"The client was created, but HaloPSA did not save {' and '.join(missing)}. "
-                    "Set them on the client's main site or main contact."
-                )
+                labels = " and ".join(label for label, _ in missing)
+                places = " and ".join(f"{label} on {where}" for label, where in missing)
+                result["warning"] = f"The client was created, but HaloPSA did not save {labels}. Set {places}."
             return result
 
         return await run(settings, handler)

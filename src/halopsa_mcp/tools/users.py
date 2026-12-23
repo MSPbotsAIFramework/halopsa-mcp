@@ -308,7 +308,19 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                 if exc.code == "not_found":
                     raise api.ApiError("not_found", f"No contact {contact_id} in HaloPSA.", False, 404) from exc
                 raise
-            saved = api.first(await client.post("/Users", [body]))
+            saved = api.first(await client.post("/Users", [body], allow_empty=True))
+            if not saved:  # 200 without content: read the contact back
+                try:
+                    saved = api.first(await client.get(f"/Users/{body['id']}"))
+                except api.ApiError as exc:
+                    raise api.ApiError(
+                        exc.code,
+                        f"The update of contact {body['id']} was sent and accepted, but reading the contact "
+                        f"back failed: {api.sentence(exc.message)} Check it with halopsa_users_get; "
+                        "do not resend the update.",
+                        False,
+                        exc.status,
+                    ) from exc
             return {"updated": True, "contact": _contact(saved) or {"id": body["id"]}}
 
         return await run(settings, handler)

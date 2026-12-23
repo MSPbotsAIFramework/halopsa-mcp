@@ -31,18 +31,31 @@ MAX_BACKOFF = 20.0
 USER_AGENT = "mspbots-halopsa-mcp/1.0"
 
 
+_FILE_TYPES = ("application/pdf", "image/", "application/zip", "application/vnd.", "text/csv")
+
+
 @dataclass
 class ApiError(Exception):
     code: str
     message: str
     retryable: bool = False
     status: int | None = None
+    # True when the vendor definitely did not carry the change out (4xx, 429 included, 408 excluded).
+    refused: bool = False
+    # True when a change was sent and its outcome is unknown.
+    unknown: bool = False
 
     def __str__(self) -> str:
         return self.message
 
 
 def _status_to_error(status: int, detail: str) -> ApiError:
+    error = _map_status(status, detail)
+    error.refused = 400 <= status < 500 and status != 408
+    return error
+
+
+def _map_status(status: int, detail: str) -> ApiError:
     if status in (401, 403):
         return ApiError(
             "unauthorized",
@@ -62,6 +75,13 @@ def _status_to_error(status: int, detail: str) -> ApiError:
     return ApiError("upstream_error", f"HaloPSA returned {status}. {detail}".strip(), status >= 500, status)
 
 
+def _blank(value: Any) -> bool:
+    """[], {} or a list of only empty objects."""
+    if isinstance(value, list):
+        return all(isinstance(v, dict) and not v for v in value)
+    return value is None or (isinstance(value, dict) and not value)
+
+
 def unclear(why: str, status: int | None = None) -> ApiError:
     """A change was sent and its outcome is unknown: say so, and never invite a blind repeat."""
     return ApiError(
@@ -70,7 +90,33 @@ def unclear(why: str, status: int | None = None) -> ApiError:
         "Check in HaloPSA first; do not run it again before that.",
         False,
         status,
+        unknown=True,
     )
+
+
+def sentence(text: str) -> str:
+    """``text`` ending in sentence punctuation, so another sentence can follow."""
+    text = text.strip()
+    return text if not text or text[-1] in ".!?" else text + "."
+
+
+def partial_failure(exc: ApiError, done: str, step: str, todo: str) -> ApiError:
+    """An error for a multi-step write whose first step(s) already succeeded.
+
+    ``done`` says what was saved, ``step`` names the failed step, ``todo`` says what is left to do.
+    """
+    reason = sentence(exc.message)
+    if exc.unknown:
+        tail = (
+            f"The result of {step} is unknown: it may already have been carried out. "
+            f"Check in HaloPSA first, and only then {todo}"
+        )
+    elif exc.status == 429:
+        tail = f"{step[:1].upper()}{step[1:]} was NOT carried out (rate limit). Wait a moment, then {todo}"
+    else:
+        tail = f"{step[:1].upper()}{step[1:]} was not carried out: {reason} Then {todo}"
+    # The next call must differ from this one (a blind repeat could duplicate the first step).
+    return ApiError(exc.code, f"{done} {tail}", False, exc.status, exc.refused, exc.unknown)
 
 
 def error_detail(response: httpx.Response) -> str:
@@ -178,6 +224,7 @@ class HaloClient:
                 f"({response.status_code}). {error_detail(response)}".strip(),
                 False,
                 response.status_code,
+                refused=True,
             )
         if response.status_code == 404:
             raise ApiError(
@@ -209,7 +256,11 @@ class HaloClient:
         form: dict[str, Any] | None = None,
         multipart: dict[str, Any] | None = None,
         content: str | None = None,
+        allow_empty: bool = False,
+        raw: bool = False,
     ) -> Any:
+        """``raw``: a file answer is described (type, size), never returned.
+        ``allow_empty``: a 200 with no content is a success (an update Halo may not echo); the caller re-reads."""
         token = await self.token()
         clean = {k: _param(v) for k, v in (params or {}).items() if v is not None and v != ""}
         read = (method in ("GET", "HEAD")) if idempotent is None else idempotent
@@ -218,7 +269,7 @@ class HaloClient:
             f"{self.endpoints.api_url}{path}",
             params=clean,
             **self._payload(body, form, multipart, content),
-            headers={**(extra_headers or {}), "Authorization": f"Bearer {token}"},
+            headers={**({"Accept": "*/*"} if raw else {}), **(extra_headers or {}), "Authorization": f"Bearer {token}"},
             idempotent=read,
         )
         status = response.status_code
@@ -228,6 +279,14 @@ class HaloClient:
         if 300 <= status < 400:
             message = f"HaloPSA answered with a redirect ({status}). Check the URL."
             raise ApiError("upstream_error", message, False, status)
+        if status == 429 and not read:
+            raise ApiError(
+                "rate_limited",
+                "HaloPSA rate limit reached. The change was NOT carried out. Wait a moment, then it can be sent again.",
+                True,
+                status,
+                refused=True,
+            )
         if status >= 400:
             error = _status_to_error(status, error_detail(response))
             error.retryable = error.retryable and read
@@ -235,15 +294,23 @@ class HaloClient:
         if status == 204:
             return None
         if not response.content.strip():
-            if not read:  # a saved change is always echoed back
+            if not read and not allow_empty:  # a saved change is echoed back
                 raise unclear("HaloPSA returned an empty response", status)
             return None
         try:
-            return response.json()
+            parsed = response.json()
         except ValueError as exc:
+            ctype = (response.headers.get("content-type") or "").lower()
+            # a change counts as answered with a file only when the type clearly says so
+            if raw and (read or ctype.startswith(_FILE_TYPES)):
+                return {"content_type": response.headers.get("content-type"), "size_bytes": len(response.content),
+                        "note": "HaloPSA returned a file; this tool does not return file content."}
             if not read:
                 raise unclear("HaloPSA returned a response that is not JSON", status) from exc
             raise ApiError("upstream_error", "HaloPSA returned a response that is not JSON.", True) from exc
+        if not read and not allow_empty and _blank(parsed):  # same as an empty body: nothing says it was saved
+            raise unclear("HaloPSA returned an empty result", status)
+        return parsed
 
     @staticmethod
     def _payload(body: Any, form: Any, multipart: Any, content: Any) -> dict[str, Any]:
@@ -258,8 +325,10 @@ class HaloClient:
     async def get(self, path: str, params: dict[str, Any] | None = None) -> Any:
         return await self.request("GET", path, params=params)
 
-    async def post(self, path: str, body: Any, params: dict[str, Any] | None = None) -> Any:
-        return await self.request("POST", path, body=body, params=params)
+    async def post(
+        self, path: str, body: Any, params: dict[str, Any] | None = None, *, allow_empty: bool = False
+    ) -> Any:
+        return await self.request("POST", path, body=body, params=params, allow_empty=allow_empty)
 
 
 def _param(value: Any) -> Any:

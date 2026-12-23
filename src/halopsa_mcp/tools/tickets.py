@@ -455,7 +455,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             saved: Any = None
             if body:
                 try:
-                    saved = await client.post("/Tickets", [{"id": tid, **body}])
+                    saved = await client.post("/Tickets", [{"id": tid, **body}], allow_empty=True)
                 except api.ApiError as exc:
                     if exc.code == "not_found":
                         raise _missing_ticket(tid) from exc
@@ -463,8 +463,18 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             if tickettype_id is not None:
                 if not body:
                     await _require(client, f"/Tickets/{tid}", f"No ticket {tid} in HaloPSA.")
-                await _change_ticket_type(client, tid, tickettype_id)
-                saved = await client.get(f"/Tickets/{tid}", {"includedetails": True})
+                try:
+                    await _change_ticket_type(client, tid, tickettype_id)
+                except api.ApiError as exc:
+                    if not body:
+                        raise
+                    raise api.partial_failure(
+                        exc,
+                        f"The field update of ticket {tid} was already saved.",
+                        f"the change of ticket type to {tickettype_id}",
+                        f"set only tickettype_id={tickettype_id} on ticket {tid}; do not resend the other fields.",
+                    ) from exc
+                saved = await _read_back(client, tid)
                 actual = api.first(saved).get("tickettype_id")
                 if actual is not None and int(actual) != int(tickettype_id):
                     raise api.ApiError(
@@ -474,7 +484,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                         False,
                     )
             if not api.first(saved) or (wanted_assoc and tickettype_id is None):
-                saved = await client.get(f"/Tickets/{tid}", {"includedetails": True})
+                saved = await _read_back(client, tid)
             _verify_association(tid, api.first(saved), wanted_assoc)
             return _ticket(saved, full_response)
 
@@ -591,9 +601,16 @@ def register(mcp: FastMCP, settings: Settings) -> None:
             try:
                 saved = api.first(await client.post("/Attachment", [body]))
             except api.ApiError as exc:
-                if action_id is not None:
-                    exc.message = f"Note action {action_id} was added, but the file was not attached. {exc.message}"
-                raise
+                if note is None:
+                    raise
+                added = f"The note was added to ticket {tid}" + (f" (action {action_id})." if action_id else ".")
+                raise api.partial_failure(
+                    exc,
+                    added,
+                    "attaching the file",
+                    "send only the file again with halopsa_tickets_add_attachment and do NOT pass note "
+                    "(it would add the note twice); the file will not be linked to the note action.",
+                ) from exc
             result.update(
                 attachment_id=saved.get("id"),
                 filename=saved.get("filename") or name,
@@ -873,6 +890,20 @@ async def _team_fields(client: api.HaloClient, team_id: int) -> dict[str, Any]:
     if team.get("name"):
         fields["team"] = team["name"]
     return fields
+
+
+async def _read_back(client: api.HaloClient, tid: int) -> Any:
+    """Re-read a ticket after a write; a failed read must not hide that the write went through."""
+    try:
+        return await client.get(f"/Tickets/{tid}", {"includedetails": True})
+    except api.ApiError as exc:
+        raise api.ApiError(
+            exc.code,
+            f"The change to ticket {tid} was sent and accepted, but reading the ticket back failed: "
+            f"{api.sentence(exc.message)} Check the ticket with halopsa_tickets_get; do not resend the change.",
+            False,
+            exc.status,
+        ) from exc
 
 
 async def _change_ticket_type(client: api.HaloClient, ticket_id: int, tickettype_id: int) -> None:
