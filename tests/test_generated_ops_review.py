@@ -24,9 +24,10 @@ PAGING_INCOMPLETE = ["dashboard_links_repository", "meter_reading", "release", "
 
 def test_counts():
     c = Counter(o["cls"] for o in G.OPS)
-    assert c["read"] == 137 == 157 - 1 - 15 - 4
-    assert c["restricted_read"] == 728 + 15 + 4
-    assert c["write"] == 195 + 1
+    assert c["read"] == 137 + 3  # three health endpoints added from the spec
+    assert c["restricted_read"] == 752
+    assert c["write"] == 200 and c["high_risk"] == 582
+    assert sum(c.values()) == 1674
 
 
 def test_online_status_is_write():
@@ -62,7 +63,7 @@ def test_local_paging_params():
         assert lim["local"] and lim["type"] == "integer" and lim["req"] is False and lim["loc"] == "query"
         assert off["local"] and off["desc"].startswith("Records to skip")
     for o in READS:  # every read without a path param is local-paged or has upstream paging
-        if o not in local:
+        if o not in local and not o["name"].startswith("halopsa_get_health"):
             names = [p["py"] for p in o["params"]]
             assert "page_size" in names or any(p["loc"] == "path" for p in o["params"])
     assert "count" in [p["py"] for p in BY["halopsa_get_version_info_spotlight"]["params"]]
@@ -171,9 +172,9 @@ def test_currency_history_rate_kept_other_rates_dropped():
 
 
 @pytest.mark.parametrize("n", PAGING_INCOMPLETE)
-def test_paging_incomplete_lists_are_not_registered(n):
+def test_formerly_incomplete_lists_are_registered_and_page(n):
     op = BY[f"halopsa_list_{n}"]
-    assert op["cls"] == "restricted_read" and "paging incomplete, to be fixed" in op["summary"].lower()
+    assert op["cls"] == "restricted_read" and "paging incomplete" not in op["summary"].lower()
 
 
 def test_cf_pattern_keeps_other_keys():

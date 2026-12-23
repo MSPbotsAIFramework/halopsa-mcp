@@ -8,7 +8,7 @@ READS = [op for op in OPS if op["cls"] == "read"]
 
 
 def test_number_of_served_reads():
-    assert len(READS) == 137
+    assert len(READS) == 140
 
 
 def test_secret_keys_never_leave_at_any_depth():
@@ -33,14 +33,15 @@ def test_untested_tools_say_so(monkeypatch):
         mcp = FastMCP("t")
         generated.register(mcp, lambda: None, check_grant=explicit.opened)
         tools = mcp._tool_manager.list_tools()
-        assert len(tools) == len(READS)
+        assert len(tools) == len(OPS)
         return {t.name for t in tools if "not yet tested with a live account" in t.description}
 
-    names = {op["name"] for op in READS}
+    names = {op["name"] for op in OPS}
+    changing = {op["name"] for op in OPS if op["cls"] != "read"}  # no live account has run these
     one = READS[0]["name"]
     assert marked(True) == names
-    assert marked({one}) == {one}
-    assert marked(False) == set()
+    assert marked({one}) == {one} | changing
+    assert marked(False) == changing
 
 
 def test_gets_that_change_something_are_not_reads():

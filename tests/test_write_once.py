@@ -93,3 +93,11 @@ async def test_no_content_is_a_success(upstream):
 async def test_get_that_changes_state_is_sent_once(upstream):
     error = await failure(upstream(503), "GET", idempotent=False)
     assert len(upstream.seen) == 1 and "may already have been carried out" in error.message
+
+
+@pytest.mark.asyncio
+async def test_null_200_and_text_file_write_are_unknown(upstream):
+    for resp in (httpx.Response(200, text="null", headers={"content-type": "application/json"}),
+                 httpx.Response(200, text="<html>", headers=HTML)):
+        err = await failure(upstream(resp), "POST", "/Attachment", raw=True, body={"a": 1})
+        assert "may already have been carried out" in str(err) and err.retryable is False

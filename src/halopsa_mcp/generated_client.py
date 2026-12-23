@@ -9,6 +9,7 @@ generated registrar can turn them into the shared error envelope.
 """
 
 import json
+import re
 from typing import Any
 
 from .api import ApiError, HaloClient
@@ -18,6 +19,8 @@ from .credentials import CredentialError, Credentials, current
 
 _UNCLEAR = "Result unknown: the change may already have been carried out. Check in HaloPSA first; do not run it again before that."
 MAX_PAGE_SIZE = 50  # upstream page_size cap; larger values are sent as 50
+# endpoints that answer with a file (PDF, attachment): described, not returned
+_FILE_PATHS = re.compile(r"^/(Attachment(/.*)?|CustomTableCSV/.*|AgentImage/.*|TeamImage/.*|Report/(print|createpdf)|Invoice/PDF/[^/]+)$")
 
 
 class GeneratedApiError(Exception):
@@ -75,6 +78,7 @@ class GeneratedClient:
                     form=form_body,
                     multipart=multipart_body,
                     content=content,
+                    raw=bool(_FILE_PATHS.match(path)),
                 )
         except CredentialError as exc:
             raise GeneratedApiError("invalid_argument", str(exc), 400, False) from exc

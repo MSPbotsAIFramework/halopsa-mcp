@@ -41,9 +41,10 @@ def create_mcp(settings: Settings, check_grant=None) -> EnvelopeFastMCP:
         module.register(mcp, settings)
     # Spec-generated tools: every one is off unless the grant gate (check_grant) is supplied.
     from .generated_client import make_client_factory
-    from .tools import generated, generated_rows
+    from .tools import generated, generated_rows, schema_slim
 
     generated.register(mcp, make_client_factory(settings), check_grant=check_grant, shape=generated_rows.shape)
+    schema_slim.shrink(mcp)
     return mcp
 
 

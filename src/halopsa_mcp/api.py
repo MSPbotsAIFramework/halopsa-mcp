@@ -76,7 +76,7 @@ def _blank(value: Any) -> bool:
     """[], {} or a list of only empty objects."""
     if isinstance(value, list):
         return all(isinstance(v, dict) and not v for v in value)
-    return isinstance(value, dict) and not value
+    return value is None or (isinstance(value, dict) and not value)
 
 
 def unclear(why: str, status: int | None = None) -> ApiError:
@@ -254,8 +254,10 @@ class HaloClient:
         multipart: dict[str, Any] | None = None,
         content: str | None = None,
         allow_empty: bool = False,
+        raw: bool = False,
     ) -> Any:
-        """``allow_empty``: a 200 with no content is a success (an update Halo may not echo); the caller re-reads."""
+        """``raw``: a file answer is described (type, size), never returned.
+        ``allow_empty``: a 200 with no content is a success (an update Halo may not echo); the caller re-reads."""
         token = await self.token()
         clean = {k: _param(v) for k, v in (params or {}).items() if v is not None and v != ""}
         read = (method in ("GET", "HEAD")) if idempotent is None else idempotent
@@ -264,7 +266,7 @@ class HaloClient:
             f"{self.endpoints.api_url}{path}",
             params=clean,
             **self._payload(body, form, multipart, content),
-            headers={**(extra_headers or {}), "Authorization": f"Bearer {token}"},
+            headers={**({"Accept": "*/*"} if raw else {}), **(extra_headers or {}), "Authorization": f"Bearer {token}"},
             idempotent=read,
         )
         status = response.status_code
@@ -295,6 +297,10 @@ class HaloClient:
         try:
             parsed = response.json()
         except ValueError as exc:
+            ctype = (response.headers.get("content-type") or "").lower()
+            if raw and (read or not ctype.startswith("text/")):  # a text answer to a change confirms nothing
+                return {"content_type": response.headers.get("content-type"), "size_bytes": len(response.content),
+                        "note": "HaloPSA returned a file; this tool does not return file content."}
             if not read:
                 raise unclear("HaloPSA returned a response that is not JSON", status) from exc
             raise ApiError("upstream_error", "HaloPSA returned a response that is not JSON.", True) from exc

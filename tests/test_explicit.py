@@ -23,6 +23,7 @@ CREDS = {
 # tools/list of the server as committed before the switch (4117822, generated tools not registered), captured from that source
 BEFORE = json.loads((Path(__file__).parent / "fixtures" / "tools_list_before_explicit.json").read_text())
 READS = {op["name"] for op in OPS if op["cls"] == "read"}
+ALL = {op["name"] for op in OPS}
 
 
 def _rpc_client(app, sent):
@@ -64,7 +65,8 @@ def test_listed_only_with_the_header(rpc):
     assert plain == original  # without the header the list is exactly what it was
     after = tools(rpc("tools/list", headers=OPEN))
     new = set(after) - set(plain)
-    assert new == READS
+    assert new == ALL
+    assert READS < ALL
     assert all(after[n]["_meta"][explicit.MARK] is True for n in new)
     assert {n: after[n] for n in plain} == plain  # the tools in use are listed exactly as before
 
@@ -79,11 +81,28 @@ def test_a_generated_tool_is_refused_without_the_header(rpc):
     assert any(r.url.path.endswith("/auth/token") for r in rpc.sent) and len(rpc.sent) == 2
 
 
-@pytest.mark.parametrize("cls", ["write", "high_risk", "restricted_read"])
-def test_the_header_does_not_open_writes_or_secrets(rpc, cls):
-    names = [op["name"] for op in OPS if op["cls"] == cls]
-    assert names
-    assert not set(names) & set(tools(rpc("tools/list", headers=OPEN)))
-    for name in names[:50]:
-        assert rpc("tools/call", {"name": name, "arguments": {"confirm": True}}, OPEN)["isError"]
-    assert not rpc.sent
+@pytest.mark.parametrize("cls", ["read", "write", "high_risk", "restricted_read"])
+def test_every_class_is_closed_without_the_header_and_open_with_it(rpc, cls):
+    ops = [op for op in OPS if op["cls"] == cls]
+    assert ops
+    assert not {op["name"] for op in ops} & set(tools(rpc("tools/list")))
+    listed = tools(rpc("tools/list", headers=OPEN))
+    assert {op["name"] for op in ops} <= set(listed)
+    for op in ops[:30]:
+        assert rpc("tools/call", {"name": op["name"], "arguments": {}})["isError"]
+    assert not rpc.sent  # nothing reached the vendor, not even the token request
+    op = next(o for o in ops if not any(p["req"] for p in o["params"]) and not (o["body"] or {}).get("req"))
+    ok = rpc("tools/call", {"name": op["name"], "arguments": {}}, OPEN)
+    assert not ok.get("isError")
+    assert rpc.sent
+
+
+def test_no_tool_has_a_second_switch():
+    for op in OPS:
+        assert "confirm" not in {p["py"] for p in op["params"]}, op["name"]
+
+
+def test_the_list_with_the_header_stays_under_one_megabyte(rpc):
+    result = rpc("tools/list", headers=OPEN)
+    assert len(result["tools"]) == len(BEFORE) + len(OPS)
+    assert len(json.dumps(result, separators=(",", ":"))) < 1_048_576
