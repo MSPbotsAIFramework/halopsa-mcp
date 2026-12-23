@@ -111,6 +111,12 @@ async def test_tools_list_snapshot(mcp):
     assert len(tools) == 37
 
 
+async def test_tickets_create_acknowledgement_is_optional(mcp):
+    schema = (await _tools(mcp))["halopsa_tickets_create"].inputSchema
+    assert _types(schema["properties"]["send_acknowledgement"]) >= {"boolean"}
+    assert "send_acknowledgement" not in schema["required"]
+
+
 async def test_tickets_update_lists_client_site_user(mcp):
     schema = (await _tools(mcp))["halopsa_tickets_update"].inputSchema
     for name in ("client_id", "site_id", "user_id"):

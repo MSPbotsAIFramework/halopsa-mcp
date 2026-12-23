@@ -306,6 +306,13 @@ def register(mcp: FastMCP, settings: Settings) -> None:
         category_4: Category4 = None,
         full_response: FullResponse = None,
         team_id: Annotated[int | None, Field(description="Assigned team, by ID (halopsa_teams_list).")] = None,
+        send_acknowledgement: Annotated[
+            bool | None,
+            Field(
+                description="Whether HaloPSA e-mails the end user the new-ticket acknowledgement. "
+                "false: it does not. Omit to use HaloPSA's own settings."
+            ),
+        ] = None,
     ) -> str:
         async def handler(client: api.HaloClient):
             if not summary.strip():
@@ -322,6 +329,7 @@ def register(mcp: FastMCP, settings: Settings) -> None:
                 "agent_id": halo_agent_id,
                 "site_id": site_id,
                 "user_id": user_id,
+                "sendack": send_acknowledgement,
                 **_categories(
                     {
                         "category_1": category_1,
